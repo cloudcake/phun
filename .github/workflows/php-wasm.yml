@@ -1,0 +1,82 @@
+# PHP for extensions (phun-source docs/design/php-wasm.md): PHP compiled to
+# WebAssembly by tools/php-wasm/build.sh from sources pinned by SHA-256.
+# The one file runs on every platform, so the release builds it once here
+# and every package carries it in php-wasm/. It can also be run on its own
+# from the Actions tab, to check a source builds it, without releasing.
+#
+# Cached by the build recipe (the script, its stand-in headers and the pins
+# inside it): a change builds it again. A source from before tools/php-wasm
+# builds nothing, says so in `built`, and the packages carry none.
+
+name: PHP for extensions
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit of cloudcake/phun-source to build
+        required: true
+        type: string
+    secrets:
+      PHUN_DEPLOY_KEY:
+        required: true
+    outputs:
+      built:
+        description: Whether php.wasm was built and uploaded as the php-wasm artifact
+        value: ${{ jobs.build.outputs.built }}
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit of cloudcake/phun-source to build
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build php.wasm
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    outputs:
+      built: ${{ steps.build.outputs.built }}
+    steps:
+      - name: Checkout private source
+        uses: actions/checkout@v7
+        with:
+          repository: cloudcake/phun-source
+          ref: ${{ inputs.ref }}
+          ssh-key: ${{ secrets.PHUN_DEPLOY_KEY }}
+          persist-credentials: false
+
+      - name: PHP build cache
+        uses: actions/cache@v6
+        with:
+          path: tools/php-wasm/work/php.wasm
+          key: php-wasm-v1-${{ hashFiles('tools/php-wasm/build.sh', 'tools/php-wasm/shim/**') }}
+
+      - name: Build
+        id: build
+        run: |
+          set -euo pipefail
+          if [ ! -f tools/php-wasm/build.sh ]; then
+            echo "this source predates PHP for extensions; nothing to build"
+            echo "built=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ ! -f tools/php-wasm/work/php.wasm ]; then
+            bash tools/php-wasm/build.sh
+          fi
+          ls -l tools/php-wasm/work/php.wasm
+          sha256sum tools/php-wasm/work/php.wasm
+          echo "built=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload
+        if: steps.build.outputs.built == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: php-wasm
+          path: tools/php-wasm/work/php.wasm
+          if-no-files-found: error

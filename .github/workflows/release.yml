@@ -87,9 +87,19 @@ jobs:
           path: resources/php-ext/xdebug/xdebug-*-linux-x86_64.so
           if-no-files-found: error
 
+  # PHP for extensions, built once for every package (php-wasm.yml).
+  php-wasm:
+    name: PHP for extensions
+    needs: resolve
+    uses: ./.github/workflows/php-wasm.yml
+    with:
+      ref: ${{ needs.resolve.outputs.sha }}
+    secrets:
+      PHUN_DEPLOY_KEY: ${{ secrets.PHUN_DEPLOY_KEY }}
+
   build:
     name: ${{ matrix.name }}
-    needs: [resolve, xdebug-wsl]
+    needs: [resolve, xdebug-wsl, php-wasm]
     runs-on: ${{ matrix.os }}
     strategy:
       # One platform failing must not cancel the others; Stephen needs
@@ -199,9 +209,26 @@ jobs:
             --root .
           rm -rf .release-tools
 
+      # PHP for extensions, built once by the php-wasm job; the bundle picks
+      # it up from resources/php-wasm/ (tauri.conf.json).
+      - name: Get PHP for extensions
+        if: needs.php-wasm.outputs.built == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: php-wasm
+          path: resources/php-wasm
+
       - name: Build the .deb
         if: matrix.kind == 'linux'
         run: ./scripts/build.sh --no-install
+
+      - name: Check the .deb carries PHP for extensions
+        if: matrix.kind == 'linux' && needs.php-wasm.outputs.built == 'true'
+        run: |
+          set -euo pipefail
+          deb=$(find target apps/phun-gui/src-tauri/target -path '*/bundle/deb/*.deb' 2>/dev/null | head -n 1 || true)
+          test -n "$deb" || { echo "no .deb under bundle/deb" >&2; exit 1; }
+          dpkg-deb -c "$deb" | grep -E 'usr/lib/Phun/php-wasm/php\.wasm$'
 
       # build.sh bundles one Xdebug per pinned PHP; a .deb without them
       # cannot turn debugging or profiling on.
@@ -250,6 +277,15 @@ jobs:
         run: |
           $sums = Get-Content resources/php-ext/xdebug/SHA256SUMS -Raw
           if ($sums -notmatch 'xdebug-[0-9.]+-linux-x86_64\.so') { throw 'no Linux Xdebug for WSL in SHA256SUMS' }
+
+      - name: Check the Windows build carries PHP for extensions
+        if: matrix.kind == 'windows' && needs.php-wasm.outputs.built == 'true'
+        shell: pwsh
+        run: |
+          $found = Get-ChildItem -Path target, apps/phun-gui/src-tauri/target -Recurse -File -Filter php.wasm -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '[\\/]php-wasm[\\/]php\.wasm$' }
+          if (-not $found) { throw 'no php-wasm/php.wasm in the Windows build output' }
+          $found | ForEach-Object { $_.FullName }
 
       # build.sh builds the .app with `tauri build --bundles app --no-sign`
       # and then a styled DMG (background, icon layout, window size from
@@ -645,7 +681,7 @@ jobs:
   # the runner's, and a release is rare enough to build cold.
   arch:
     name: arch
-    needs: resolve
+    needs: [resolve, php-wasm]
     runs-on: ubuntu-latest
     container:
       image: archlinux:base-devel
@@ -681,6 +717,13 @@ jobs:
             --root .
           rm -rf .release-tools
 
+      - name: Get PHP for extensions
+        if: needs.php-wasm.outputs.built == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: php-wasm
+          path: resources/php-wasm
+
       - name: Build the .pkg.tar.zst
         env:
           TAG: ${{ inputs.tag }}
@@ -704,6 +747,10 @@ jobs:
           # One Xdebug build per pinned PHP, each matching its SHA256SUMS line.
           ls /usr/lib/Phun/php-ext/xdebug/xdebug-*-linux-x86_64.so
           (cd /usr/lib/Phun/php-ext/xdebug && test -s SHA256SUMS && sha256sum -c SHA256SUMS)
+
+      - name: Check the package carries PHP for extensions
+        if: needs.php-wasm.outputs.built == 'true'
+        run: test -s /usr/lib/Phun/php-wasm/php.wasm
 
       # The Arch package's daemon is built with the `pacman` feature, so Arch
       # installs take their live daemon update from this one, not the .deb's
