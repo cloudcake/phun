@@ -1073,7 +1073,7 @@ def diagnostics():
 <p>Diagnostics › <strong>Report</strong> gathers what a bug report needs in one file: versions, services, Phun's processes, a <code>.test</code> lookup, health checks and recent logs. Passwords, tokens, keys, email addresses, share links, card or ID numbers and your user name are removed before you see it. Copy it, or <strong>Save file</strong> puts it in Downloads. Copy diagnostics on the daemon panel is redacted the same way. <strong>Logs</strong>, beside it, shows the app's and the daemon's own logs.</p>
 
 <h2 id="bug-reports">Bug reports</h2>
-<p><strong>Bug reports</strong>, in the header beside Updates ({k("Ctrl", "5")}), sends a problem to the Phun team: a title, what happened, and <strong>Include diagnostics</strong>, on by default, which attaches the report above; <strong>See the report</strong> shows it first. Signed in with GitHub, <strong>Tell me when it is fixed</strong> sends a notification when it is. <strong>Your reports</strong> lists what you sent with the team's notes; edit one until it is fixed or turned down, or delete it. Accepted reports count towards the Bug Hunter badge.</p>
+<p><strong>Bug reports</strong>, in Settings ({k("Ctrl", "6")}), sends a problem to the Phun team: a title, what happened (Markdown; signed in, attach, drop or paste screenshots and videos), and <strong>Include diagnostics</strong>, on by default, which attaches the report above; <strong>See the report</strong> shows it first. Signed in with GitHub, <strong>Tell me when it is fixed</strong> sends a notification when it is. <strong>Your reports</strong> lists what you sent with the team's notes; edit one until it is fixed or turned down, or delete it. Accepted reports count towards the Pest Control badge.</p>
 
 <h2 id="daemon">When the daemon will not start</h2>
 <p>Phun checks, stops what is left and starts it directly. Copy diagnostics lists every start attempt with its time, so a report shows what was tried. After an in-app update, the daemon's panel can also go back to the version you had; see <a href="updates.html#rollback">Going back</a>.</p>
@@ -1223,9 +1223,9 @@ def profiles():
 <h2 id="badges">Badges</h2>
 <p>Badges mark who you are in Phun, and every badge earns XP. Some grow with what you do, and earning one, or a new level of one, is celebrated with its card. Among them:</p>
 <ul>
-<li><strong>Code Crafter</strong>, for writing code in the editor: XP for every line you save, with no top level, and an icon that grows richer with every level.</li>
+<li><strong>Prolific</strong>, for writing code in the editor: XP for every line you save, with no top level, and an icon that deepens in colour and gathers more with every level.</li>
 <li><strong>Extension Contributor</strong>: a level and 250 XP for every extension of yours approved on the hub, a puzzle piece that gathers more every level.</li>
-<li><strong>Bug Hunter</strong>, for accepted bug reports, and <strong>Community Voice</strong>, for taking part in discussions.</li>
+<li><strong>Pest Control</strong>, for accepted bug reports, and <strong>Community Voice</strong>, for taking part in discussions.</li>
 <li><strong>Sponsor</strong>, with a level for every month you've sponsored Phun, and <strong>Past sponsor</strong>.</li>
 <li><strong>Beta Tester</strong>, which brings beta updates, and <strong>Years of Service</strong>, a level for every year.</li>
 </ul>
