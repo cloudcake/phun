@@ -1231,7 +1231,7 @@ def profiles():
 </ul>
 
 <h2 id="leaderboards">Leaderboards</h2>
-<p>Community › Activity has the leaderboards: <strong>Levels</strong>, <strong>Commit streaks</strong>, <strong>Commits this week</strong> and <strong>Cleanest code this week</strong>, with medals for the top three. <strong>Join</strong> puts you on them, and Account › Privacy takes you off. The Phun team and moderators are on them like everyone.</p>
+<p>Activity has the leaderboards: <strong>Levels</strong>, <strong>Commit streaks</strong>, <strong>Commits this week</strong> and <strong>Cleanest code</strong> (Technical Debt per 1,000 lines across every project Phun serves for you), with medals for the top three. <strong>Join</strong> puts you on them, and Settings › Privacy takes you off. The Phun team and moderators are on them like everyone.</p>
 '''
 
 
