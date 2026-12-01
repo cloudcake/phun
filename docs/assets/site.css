@@ -366,10 +366,6 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sidebar-cta b { font-size: 14.5px; }
 .sidebar-cta small { color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.4; }
 
-/* A screenshot still to be taken: a dashed frame that says so. */
-.doc figure.shot { border: 2px dashed var(--border-strong); background: var(--inset); }
-.doc .shot-box { display: grid; place-content: center; gap: 6px; min-height: 200px; padding: 24px; text-align: center; color: var(--muted); font-size: 14.5px; text-wrap: pretty; }
-.doc .shot-box .label { color: var(--red-ink); font: 700 11.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
 
 code { font: 0.88em/1.5 var(--font-mono); background: var(--code-bg); padding: 2px 6px; border-radius: 6px; }
 pre {

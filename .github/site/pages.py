@@ -61,10 +61,6 @@ def next_note(text):
     return f'<div class="note next"><span class="label">In the next release</span><p>{text}</p></div>'
 
 
-def shot(caption):
-    """A placeholder for a screenshot still to be taken, plainly marked as one."""
-    return f'<figure class="shot"><div class="shot-box"><span class="label">Screenshot to come</span><span>{caption}</span></div></figure>'
-
 
 # ── Get started ──────────────────────────────────────────────────────────
 def install():
@@ -174,7 +170,6 @@ def tutorial():
 <p>No admin rights on this machine? Every app is also reachable at <code>http://localhost/~blog.test</code>, with no resolver or certificate needed.</p>
 
 <h2 id="tour">3. A tour of the app page</h2>
-{shot("The <code>blog</code> app's page: the header buttons, and the tabs with Settings last.")}
 <p>The header, under the app's name and its stack (Laravel, Livewire, Tailwind and the rest, with their versions), has a row of buttons:</p>
 <ul>
 <li><strong>Open</strong>: the app in your <strong>Browser</strong>, or its folder (<strong>Path</strong>).</li>
@@ -309,7 +304,6 @@ def tutorial_inspect():
 <p>The <strong>Insights</strong> in the Tools menu read the whole app and report on it. Then you make Phun your own with extensions.</p>
 
 <h2 id="scan">1. Run the Vulnerability Scan</h2>
-{shot("The Vulnerability Scan with both runs picked, part-way through a Pen Test: the step line and the findings so far.")}
 <p>Tools › <strong>Vulnerability Scan</strong> looks for security holes in a Laravel app. Pick what to run from the two cards, either or both:</p>
 <ul>
 <li><strong>Pen Test</strong> attacks the running app as a visitor and two test users. It takes a minute or two, and the database is put back afterwards.</li>
@@ -353,7 +347,6 @@ def tutorial_inspect():
 <p>Tools › <strong>Technical Debt</strong> lists the work your team put off and noted in the code (TODOs, fixes and workarounds), beside what Phun finds: unused imports, debugging calls left in, very long functions, deprecated PHP and more. Select an item to see its code, open it in the editor, or apply its <strong>Fix</strong> where one is safe; <strong>Fix all</strong> asks first. <strong>Not an issue</strong> hides an item for everyone, kept in <code>.phun/debt-dismissed.json</code> so committing it shares it with your team. See <a href="technical-debt.html">Technical Debt</a>.</p>
 
 <h2 id="handbook">3. Write the Architecture Handbook</h2>
-{shot("The Architecture Handbook: its Appearance card and the Contents, grouped, with a switch for each part.")}
 <p>Tools › <strong>Architecture Handbook</strong> describes how the app is built and how it runs in production, as a PDF in your app's theme or as Markdown for AI agents. Phun reads the app when you open it; <strong>Read again</strong> refreshes it.</p>
 <p><strong>Contents</strong> lists its parts by group. Each part has a switch, and parts with many items, such as routes, let you pick them one by one:</p>
 <ul>
