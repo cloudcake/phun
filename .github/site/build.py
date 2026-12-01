@@ -35,8 +35,9 @@ SITE_URL = "https://cloudcake.github.io/phun/"
 
 # The card a shared link shows (og.png, 1200x630, drawn from og-banner.html), described for screen readers.
 OG_ALT = (
-    "Phun, your pocket-sized dev playground: every app at its own .test address over trusted HTTPS, "
-    "with vulnerability scans, architecture handbooks, live request graphs and AI agents built in."
+    "Phun, your pocket-sized dev playground, now with Laravel Rust support: every app at its own .test "
+    "address over trusted HTTPS, with vulnerability scans, architecture handbooks, live request graphs "
+    "and AI agents built in."
 )
 GITHUB = "https://github.com/cloudcake/phun"
 RELEASES = GITHUB + "/releases/latest"
