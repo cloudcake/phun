@@ -330,7 +330,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .doc .lede { margin: 14px 0 24px; }
 .doc h2 { margin: 44px 0 10px; font: 700 25px/1.25 var(--font-display); letter-spacing: -0.015em; }
 .doc h3 { margin: 28px 0 6px; font: 700 18.5px/1.3 var(--font-display); }
-.doc p, .doc li { color: var(--soft); }
+.doc p, .doc li { color: var(--soft); text-wrap: pretty; }
 .doc ul, .doc ol { padding-left: 22px; }
 .doc li { margin: 5px 0; }
 .doc li::marker { color: var(--muted); }
@@ -338,6 +338,38 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .doc figure { margin: 22px 0 8px; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
 .doc figure .art-panel { padding: 14px 8px; }
 .doc figcaption { padding: 10px 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; background: var(--card); }
+/* The tutorial: one page of its own, outside the docs' sidebar, its parts one after another. */
+.doc.tutorial { margin: 0 auto; padding-left: 16px; padding-right: 16px; box-sizing: content-box; }
+.tutorial .parts { list-style: none; padding: 0; margin: 26px 0 8px; display: grid; gap: 10px; }
+.tutorial .parts li { margin: 0; }
+.tutorial .parts a {
+  display: grid; gap: 2px; padding: 14px 18px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--card); color: var(--soft); transition: border-color .15s ease;
+}
+.tutorial .parts a:hover { text-decoration: none; border-color: var(--border-strong); }
+.tutorial .parts small { color: var(--red-ink); font: 700 11.5px/1.2 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+.tutorial .parts b { color: var(--fg); font: 700 17px/1.3 var(--font-display); }
+.tutorial .parts span { font-size: 14.5px; line-height: 1.5; text-wrap: pretty; }
+.tutorial .part { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--border); }
+.tutorial .part-head .eyebrow { margin: 0 0 6px; }
+.tutorial .part-title { margin: 0 0 14px; font: 700 clamp(28px, 4.4vw, 36px)/1.15 var(--font-display); letter-spacing: -0.02em; }
+.tutorial .part-next { margin-top: 32px; padding: 14px 16px; border-radius: 12px; background: var(--inset); }
+
+/* The docs sidebar's way into the tutorial: a button above the contents, not one of its pages. */
+.sidebar a.sidebar-cta {
+  align-items: flex-start; margin: 0 0 22px; padding: 12px 14px; border: 1px solid var(--border-strong);
+  border-radius: 12px; background: var(--card); color: var(--fg);
+}
+.sidebar a.sidebar-cta:hover { border-color: var(--red-ink); background: var(--card); }
+.sidebar a.sidebar-cta svg { margin-top: 2px; stroke: var(--red-ink); opacity: 1; }
+.sidebar-cta span { display: grid; gap: 2px; }
+.sidebar-cta b { font-size: 14.5px; }
+.sidebar-cta small { color: var(--muted); font-size: 13px; font-weight: 500; line-height: 1.4; }
+
+/* A screenshot still to be taken: a dashed frame that says so. */
+.doc figure.shot { border: 2px dashed var(--border-strong); background: var(--inset); }
+.doc .shot-box { display: grid; place-content: center; gap: 6px; min-height: 200px; padding: 24px; text-align: center; color: var(--muted); font-size: 14.5px; text-wrap: pretty; }
+.doc .shot-box .label { color: var(--red-ink); font: 700 11.5px/1 var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
 
 code { font: 0.88em/1.5 var(--font-mono); background: var(--code-bg); padding: 2px 6px; border-radius: 6px; }
 pre {

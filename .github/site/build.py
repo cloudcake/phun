@@ -289,6 +289,7 @@ MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 1
 GITHUB_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>'
 DOWNLOAD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5 5-5M12 4v12"/></svg>'
 BOOK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19a9 9 0 0 1 9 0 9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0 9 9 0 0 1 9 0M3 6v13M12 6v13M21 6v13"/></svg>'
+ROUTE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 19h4.5a3.5 3.5 0 0 0 0-7h-8a3.5 3.5 0 0 1 0-7H12"/></svg>'
 
 THEME_BOOT = (
     "<script>(function(){try{var t=localStorage.getItem('phun-docs-theme');}catch(e){}"
@@ -303,6 +304,7 @@ def shell(title, description, body, root, current="", docs_menu=False):
         f'aria-controls="sidebar" data-tip="Contents">{MENU}</button>' if docs_menu else ""
     )
     docs_current = ' aria-current="page"' if current == "docs" else ""
+    tutorial_current = ' aria-current="page"' if current == "tutorial" else ""
     full_title = "Phun" if title == "Phun" else f"{title} · Phun"
     return f'''<!doctype html>
 <html lang="en">
@@ -325,6 +327,7 @@ def shell(title, description, body, root, current="", docs_menu=False):
 <header class="topbar"><div class="topbar-inner">
 {menu}<a class="brand" href="{root}index.html" aria-label="Phun home">{mark_svg()}<span>Phun</span></a>
 <a class="navlink" href="{root}install.html"{docs_current}>Docs</a>
+<a class="navlink" href="{root}tutorial.html"{tutorial_current}>Tutorial</a>
 <a class="navlink wide" href="{root}install.html#download">Download</a>
 <a class="iconbtn" href="{GITHUB}" aria-label="Phun on GitHub" data-tip="Phun on GitHub">{GITHUB_ICON}</a>
 <button class="iconbtn theme-toggle" type="button" aria-label="Switch theme" data-tip="Switch theme">{SUN}{MOON}</button>
@@ -333,6 +336,7 @@ def shell(title, description, body, root, current="", docs_menu=False):
 <footer class="footer"><div class="footer-inner">
 <a class="brand" href="{root}index.html">{mark_svg()}<span>Phun</span></a>
 <a href="{root}install.html">Documentation</a>
+<a href="{root}tutorial.html">Tutorial</a>
 <a href="{RELEASES}">Releases</a>
 <a href="{DISCUSSIONS}">Discussions</a>
 <a href="{GITHUB}">GitHub</a>
@@ -374,7 +378,8 @@ def home():
 <p class="platforms settle d3">For macOS, Linux and Windows.</p>
 <div class="pills settle d4">{pills}</div>
 <div class="actions settle d5"><a class="btn primary" href="install.html#download">{DOWNLOAD_ICON}Download</a>
-<a class="btn" href="install.html">{BOOK_ICON}Read the docs</a></div>
+<a class="btn" href="install.html">{BOOK_ICON}Read the docs</a>
+<a class="btn" href="tutorial.html">{ROUTE_ICON}Take the tutorial</a></div>
 </div>
 <div class="hero-art">{art_img("hero", "A browser on blog.test over HTTPS, joined to PHP, MySQL and caught mail.")}</div>
 </div></section>
@@ -397,7 +402,10 @@ def home():
 
 
 def sidebar(current):
-    out = []
+    out = [
+        f'<a class="sidebar-cta" href="tutorial.html">{ROUTE_ICON}<span><b>Take the tutorial</b>'
+        f'<small>Build an app with Phun, start to finish</small></span></a>'
+    ]
     for group, slugs in pages.NAV:
         out.append(f'<p class="group">{esc(group)}</p>')
         for slug in slugs:
@@ -418,9 +426,7 @@ def doc(slug):
     if i < len(order) - 1:
         q = pages.page(order[i + 1])
         next_link = f'<a class="next" href="{order[i + 1]}.html"><small>Next</small><b>{esc(q["title"])}</b></a>'
-    content = p["body"]()
-    content = content.replace("{{downloads}}", downloads())
-    content = re.sub(r"\{\{figure:([a-z-]+)(?:\|(.*?))?\}\}", lambda m: figure(m.group(1), m.group(2)), content)
+    content = render_content(p["body"]())
     badge = '<span class="badge">Next release</span>' if p.get("next") else ""
     body = f'''<div class="docs">
 {sidebar(slug)}
@@ -432,6 +438,36 @@ def doc(slug):
 </main>
 </div>'''
     return shell(p["title"], p["summary"], body, "", "docs", docs_menu=True)
+
+
+def render_content(content):
+    """Fill a page body's placeholders: the download cards and the drawings."""
+    content = content.replace("{{downloads}}", downloads())
+    return re.sub(r"\{\{figure:([a-z-]+)(?:\|(.*?))?\}\}", lambda m: figure(m.group(1), m.group(2)), content)
+
+
+def tutorial_page():
+    """The tutorial: one page of its own, outside the docs' navigation, its parts one after another."""
+    t = pages.TUTORIAL
+    contents = []
+    parts = []
+    for n, (title, summary, body) in enumerate(t["parts"], 1):
+        contents.append(f'<li><a href="#part-{n}"><small>Part {n}</small><b>{esc(title)}</b><span>{esc(summary)}</span></a></li>')
+        parts.append(
+            f'<section class="part" id="part-{n}" aria-labelledby="part-{n}-title">'
+            f'<div class="part-head"><p class="eyebrow">Part {n}</p><h2 class="part-title" id="part-{n}-title">{esc(title)}</h2></div>'
+            f'{render_content(body())}</section>'
+        )
+    body = f'''<main class="doc tutorial" id="main">
+<p class="eyebrow">Tutorial</p>
+<h1>{esc(t["title"])}</h1>
+<p class="lede">{t["lede"]}</p>
+<p>{t["intro"]}</p>
+<nav aria-label="Parts"><ol class="parts">{"".join(contents)}</ol></nav>
+{"".join(parts)}
+<nav class="pager" aria-label="More pages"><a class="next" href="install.html"><small>Next</small><b>The documentation</b></a></nav>
+</main>'''
+    return shell("Tutorial", t["summary"], body, "", "tutorial")
 
 
 def asset_version(name):
@@ -453,7 +489,7 @@ def main():
     os.makedirs(os.path.join(OUT, "assets"))
     for name in ("site.css", "site.js"):
         shutil.copy(os.path.join(HERE, name), os.path.join(OUT, "assets", name))
-    files = {"index.html": home(), "favicon.svg": favicon(), ".nojekyll": ""}
+    files = {"index.html": home(), "tutorial.html": tutorial_page(), "favicon.svg": favicon(), ".nojekyll": ""}
     for _, slugs in pages.NAV:
         for slug in slugs:
             files[f"{slug}.html"] = doc(slug)

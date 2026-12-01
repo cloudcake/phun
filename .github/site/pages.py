@@ -27,7 +27,7 @@ NAV = (
     ("Applications", ("applications", "create", "projects", "frameworks", "php", "sharing")),
     ("Services", ("services", "quick-setup", "workers", "databases", "mail-storage", "developer-tools")),
     ("Working in Phun", ("editor", "git", "debugging", "terminals", "logs", "technical-debt", "issues")),
-    ("Insight", ("metrics", "request-graph", "security", "diagnostics", "notifications")),
+    ("Insight", ("metrics", "request-graph", "security", "vulnerability-scan", "architecture-handbook", "diagnostics", "notifications")),
     ("You and Phun", ("account", "profiles", "community", "extensions")),
     ("Phun itself", ("palette", "ai-agents", "updates", "collaboration", "cli")),
 )
@@ -59,6 +59,11 @@ def sh(*lines):
 
 def next_note(text):
     return f'<div class="note next"><span class="label">In the next release</span><p>{text}</p></div>'
+
+
+def shot(caption):
+    """A placeholder for a screenshot still to be taken, plainly marked as one."""
+    return f'<figure class="shot"><div class="shot-box"><span class="label">Screenshot to come</span><span>{caption}</span></div></figure>'
 
 
 # ── Get started ──────────────────────────────────────────────────────────
@@ -121,11 +126,11 @@ def first_launch():
 
 <h2 id="finding-your-way">Finding your way</h2>
 <ul>
-<li><strong>The tabs.</strong> Community, Applications, Services, Extensions and Settings. Phun opens on <strong>Community</strong>: <strong>Around Phun</strong>, what Phun users with a public profile reached lately and new releases, beside the leaderboards and Discussions; see <a href="community.html">Community</a>.</li>
-<li><strong>The header.</strong> The <strong>Daemon</strong> menu restarts or stops the background service and opens <strong>Diagnostics</strong>. <strong>Updates</strong> and <strong>Bug reports</strong> sit beside it.</li>
+<li><strong>The tabs.</strong> Applications, Services, Activity, Discussions, Extensions and Settings, which is always last. Phun opens on <strong>Applications</strong>. <strong>Activity</strong> and <strong>Discussions</strong> are where Phun users meet; see <a href="community.html">Community</a>.</li>
+<li><strong>The header.</strong> The <strong>Daemon</strong> menu restarts or stops the background service and opens <strong>Diagnostics</strong>. <strong>Updates</strong> sits beside it, and <strong>Bug reports</strong> is in Settings.</li>
 <li><strong>The title bar.</strong> The Account button, <strong>Search commands</strong>, the notifications bell and <strong>Collaborate</strong>.</li>
 <li><strong>Your user card</strong>, at the top right, opens your <a href="profiles.html">profile</a>; its menu switches GitHub accounts and opens <a href="account.html">Account</a>.</li>
-<li><strong>Keys.</strong> {k("Ctrl", "1")} to {k("Ctrl", "7")} open Community, Applications, Services, Diagnostics, Bug reports, Settings and Mail ({k("Cmd")} on macOS).</li>
+<li><strong>Keys.</strong> {k("Ctrl", "1")} to {k("Ctrl", "7")} open Applications, Services, Activity, Diagnostics, Settings, Bug reports and Mail ({k("Cmd")} on macOS).</li>
 <li><strong>The command palette</strong>, {k("Ctrl", "K")} ({k("Shift", "Cmd", "K")} on macOS), reaches every page, application, Artisan command and action. Matching is forgiving: "tnkr" finds Tinker.</li>
 <li><strong>Themes and key binds</strong> live in Account › Appearance and Account › Key binds.</li>
 <li><strong>The tray.</strong> Closing the window keeps Phun running in the tray, with the daemon's state and Start, Restart and Stop.</li>
@@ -136,6 +141,257 @@ def first_launch():
 {sh("phun doctor       # check the setup", "phun doctor fix   # repair what it safely can")}
 <p>Diagnostics › Report gathers what a problem report needs in one file: versions, services, Phun's processes, a <code>.test</code> lookup, health checks and recent logs. Passwords, tokens, keys, email addresses and your user name are removed before you see it.</p>
 '''
+
+
+# ── Tutorial ─────────────────────────────────────────────────────────────
+TUTORIAL = dict(
+    title="Build an app with Phun",
+    summary="A tutorial from a fresh install to a Laravel app that is served, wired to its services, watched, checked for security holes and documented.",
+    lede="From a fresh install to a Laravel app that is served, wired to its services, watched, checked for security holes and documented, all from Phun.",
+    intro="The examples use a Laravel app called <code>blog</code>, served at <code>blog.test</code>. Most of it works the same for Symfony, WordPress and the other frameworks Phun knows; where a step is for Laravel only, it says so.",
+)
+
+
+def tutorial():
+    return f'''
+<h2 id="before">Before you start</h2>
+<p>Install Phun for your system from <a href="install.html">Install</a>, then open it. The welcome screen takes four steps: it starts Phun's background service, installs a PHP version, and trusts Phun's certificate authority so <code>.test</code> addresses get a green padlock. That last step asks for your password once; nothing after it does. <a href="first-launch.html">First launch</a> explains each step.</p>
+<p>When it is done, Phun opens on <strong>Applications</strong>. Along the top are the main tabs: Applications, Services, Activity, Discussions, Extensions and Settings.</p>
+
+<h2 id="create">1. Create an app</h2>
+<p>On the Applications tab, choose <strong>Create</strong>, then <strong>PHP</strong> › <strong>Laravel</strong>.</p>
+<ol class="steps">
+<li><b>Name it</b><p>Call it <code>blog</code>, pick the folder it goes in, and pick the PHP version it runs on. Phun says when a version is too old for the framework.</p></li>
+<li><b>Choose what Laravel asks</b><p>The same choices the Laravel installer asks in a terminal: the template (<strong>Full Stack</strong> is the regular app), a starter kit, authentication, how to install the frontend, Pest or PHPUnit, and the database. Pick <strong>SQLite</strong> for now; you will add MySQL in part two.</p></li>
+<li><b>Let it run</b><p>Phun checks for what it needs, such as Composer and the Laravel installer, offers to install anything missing, and shows each step as it runs. The last step can also create a GitHub repository for the app; it is optional.</p></li>
+</ol>
+<p>Already have a project? Choose Create › <strong>Existing Project</strong> to add a folder on this computer or clone a Git repository, or run this in the project's folder:</p>
+{sh("phun link   # serve this folder at <folder>.test")}
+<p><a href="create.html">Creating applications</a> covers every starter, and <a href="applications.html">Linking and parking</a> covers serving a whole folder of projects.</p>
+
+<h2 id="open">2. Open it over HTTPS</h2>
+<p>Click the app's card to open its page, then choose <strong>Open</strong> › <strong>Browser</strong>. Your app opens at <code>https://blog.test</code> with a trusted certificate: there is nothing to set up and no port to remember.</p>
+<p>No admin rights on this machine? Every app is also reachable at <code>http://localhost/~blog.test</code>, with no resolver or certificate needed.</p>
+
+<h2 id="tour">3. A tour of the app page</h2>
+{shot("The <code>blog</code> app's page: the header buttons, and the tabs with Settings last.")}
+<p>The header, under the app's name and its stack (Laravel, Livewire, Tailwind and the rest, with their versions), has a row of buttons:</p>
+<ul>
+<li><strong>Open</strong>: the app in your <strong>Browser</strong>, or its folder (<strong>Path</strong>).</li>
+<li><strong>Editor</strong>: Phun's own code editor, open on this app.</li>
+<li><strong>Terminal</strong>: the <strong>Consoles</strong> (Artisan, Console, Tinker and Logs) and the <strong>AI agents</strong> (Claude Code, Codex, Gemini CLI and Grok), each started in the app's folder.</li>
+<li><strong>Tools</strong>: Sharing, the request tools, Dependencies, Event Chains and the Insights, in groups. Part two and part three cover them.</li>
+</ul>
+<p>Below the header are the tabs. Each shows where it applies:</p>
+<div class="table-wrap"><table><thead><tr><th>Tab</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><strong>Project</strong></td><td>For Node.js, C#, Go, Rust and Python projects: their toolchain, Start and Stop, and actions such as Build and Test. A PHP app doesn't have it.</td></tr>
+<tr><td><strong>Metrics</strong></td><td>Requests, response times, errors, memory and the HTTP requests by endpoint. The page opens here.</td></tr>
+<tr><td><strong>Infrastructure</strong></td><td>The canvas of the app's services: PHP, databases, cache, mail, search, storage and processes.</td></tr>
+<tr><td><strong>Schedule</strong></td><td>Laravel's scheduled tasks: running now, upcoming and recent runs.</td></tr>
+<tr><td><strong>Queue</strong></td><td>Laravel's jobs: running, waiting, failed and recent.</td></tr>
+<tr><td><strong>Notes</strong></td><td>A board of issues and sticky notes for the app.</td></tr>
+<tr><td><strong>Settings</strong></td><td>Always last: General, HTTPS, Environment variables, PHP and Node.js.</td></tr>
+</tbody></table></div>
+{next_note("The Editor gets its own button beside Open, and Settings becomes the last tab. In 0.18.0, Open sits behind the Editor button's menu and Settings is the last button in the header.")}
+
+<h2 id="edit">4. Edit some code</h2>
+<p>Choose <strong>Editor</strong>. The code editor fills the window with the app's files on the left. Open <code>routes/web.php</code> and add a route:</p>
+<pre><code>Route::get('/hello', fn () =&gt; 'Hello from Phun');</code></pre>
+<p>Save with {k("Ctrl", "S")} ({k("Cmd", "S")} on macOS) and open <code>https://blog.test/hello</code>. Some things to try while you are there:</p>
+<ul>
+<li>Completion knows your app: its classes, and for Laravel its models' attributes and relations, routes, views and config.</li>
+<li>{k("Ctrl")}-click a class or method to go to where it is declared ({k("Cmd")}-click on macOS), and tap {k("Shift")} twice to search everywhere.</li>
+<li>PHP is checked by the app's own PHP as you type, and {k("Alt", "Enter")} imports a class that isn't imported yet.</li>
+<li>{k("Shift", "Esc")} hides the editor to its pill in the dock; the pill brings it back as it was.</li>
+</ul>
+<p>From a terminal, <code>phun edit blog routes/web.php</code> opens the same file. <a href="editor.html">The code editor</a> covers git, tests, refactoring and debugging.</p>
+
+<h2 id="terminals">5. Run Artisan, Tinker and a shell</h2>
+<p>Open <strong>Terminal</strong> › <strong>Artisan</strong>. It lists Laravel's commands with a form for each, and offers your models, tables and routes as you type. <strong>Console</strong> is a shell in the app's folder, and <strong>Tinker</strong> is Laravel's REPL. Every one runs on the app's own PHP.</p>
+<p>Terminals live in the dock, a strip of pills you can move to any edge. Click outside a terminal to put it back to its pill; it keeps running. The {k("`")} key opens and closes the Console for the app you are on. <a href="terminals.html">Terminals and the dock</a> has the rest.</p>
+
+<h2 id="php">6. Pick a PHP version</h2>
+<p>Each app runs on its own PHP version. Install more under <strong>Services</strong> › <strong>PHP</strong>, then choose one for <code>blog</code> in its <strong>Settings</strong> › <strong>PHP</strong>. Other apps keep the version they have. From the terminal:</p>
+{sh("phun install php <version>", "phun use blog <version>   # just blog.test")}
+<p>The same place sets <code>php.ini</code> values and shows each version's extensions; see <a href="php.html">PHP versions</a>.</p>
+
+<h2 id="domains">7. Domains and HTTPS</h2>
+<p>HTTPS is on from the start: <strong>Settings</strong> › <strong>HTTPS</strong> shows that the app is served with the local certificate Phun trusts. <strong>Settings</strong> › <strong>General</strong> holds its group, path, URL and web root. To answer on more names, or to send part of the app elsewhere:</p>
+{sh("phun domain add blog api.blog.test   # a second name for blog", "phun proxy add reverb http://localhost:8080")}
+<p><a href="sharing.html#domains">Domains and proxies</a> covers wildcards and routing rules.</p>
+
+<h2 id="palette">8. Find anything</h2>
+<p>{k("Ctrl", "K")} ({k("Shift", "Cmd", "K")} on macOS), or <strong>Search commands</strong> at the top of the window, opens the command palette. Type part of a name to open an app, one of its tabs or terminals, an Artisan command you ran before, a service to start or stop, or any page of Settings. Matching is forgiving: "tnkr" finds Tinker.</p>
+
+<p class="part-next">Your app is served, edited and on the PHP version it needs. <a href="#part-2">Part two</a> gives it a real database, background work and a public address.</p>
+'''
+
+
+def tutorial_build():
+    return f'''
+<p>You have <code>blog</code> running at <code>https://blog.test</code> from <a href="#part-1">part one</a>. Now it gets the services a real app uses, and you watch what it does.</p>
+
+<h2 id="infrastructure">1. Wire up its services</h2>
+{{{{figure:infrastructure}}}}
+<p>Open the <strong>Infrastructure</strong> tab. It draws the app's services as a canvas, joined to the app. Phun runs them as native processes beside your app: no Docker and no virtual machine.</p>
+<p>The quickest way to set up a Laravel app is <strong>Quick setup</strong>, in the tab's header. Pick a stack, such as <strong>Standard</strong> (MySQL, Valkey for cache, sessions and queues, caught mail, a queue worker and the scheduler), and Phun shows every change before it makes one, under <strong>Add</strong>, <strong>Change</strong>, <strong>Keep</strong> and <strong>Turn off</strong>. Nothing is uninstalled and no data is deleted.</p>
+<p>To add one service at a time instead, choose <strong>Database</strong> on the canvas and pick MySQL, MariaDB, PostgreSQL, SQLite or MongoDB. Phun installs and starts it, creates the database and writes the connection into the app's <code>.env</code>. Cache, mail, search and object storage are added the same way. See <a href="quick-setup.html">Quick setup</a> and <a href="services.html">Services and infrastructure</a>.</p>
+
+<h2 id="browse">2. Look inside the database</h2>
+<p>Click the database card to open the database browser: one grid shows a page of the table you pick or what your last statement returned, and the SQL box completes tables and columns. For a Laravel app, the card also offers <strong>Open Schema</strong>, which draws every table, foreign key and model relationship as a diagram you can edit.</p>
+
+<h2 id="snapshots">3. Snapshot before you migrate</h2>
+<p>A snapshot saves the app's database so you can put it back later. Try it:</p>
+<ol class="steps">
+<li><b>Take one</b><p>On the database card, open <strong>Snapshots</strong> and choose <strong>Take snapshot</strong>, with a name such as "Before the orders migration".</p></li>
+<li><b>Migrate</b><p>Open <strong>Terminal</strong> › <strong>Artisan</strong> and run <code>migrate</code>. The form has <strong>Snapshot the database first</strong>, on by default, so Phun takes another snapshot before the migration runs.</p></li>
+<li><b>Put it back</b><p>If the migration goes wrong, <strong>Restore</strong> the snapshot. The database goes back exactly as it was, and Phun snapshots the current data first, so the newest <em>Before restoring</em> entry undoes the restore.</p></li>
+</ol>
+<p>Snapshots work with MySQL, MariaDB, PostgreSQL and SQLite. From the terminal:</p>
+{sh("phun db snapshot blog 'Before the orders migration'", "phun db snapshots blog")}
+<p><a href="databases.html">Databases</a> has the rest.</p>
+
+<h2 id="background">4. Queues and the scheduler</h2>
+<p>If you used Quick setup, <code>blog</code> already has a queue worker and the scheduler. Otherwise, add them from the canvas's processes. Each gets a card with its state and settings and its own log, and they start again with Phun.</p>
+<ul>
+<li>The <strong>Queue</strong> tab shows jobs <strong>Running now</strong>, <strong>Waiting</strong>, <strong>Failed</strong> and <strong>Recent jobs</strong>. Retry a failed job, or <strong>Retry all</strong>.</li>
+<li>The <strong>Schedule</strong> tab shows what is <strong>Running now</strong>, what is <strong>Upcoming</strong> and when, and <strong>Recent runs</strong>. When the scheduler is off, it offers <strong>Start scheduler</strong>.</li>
+</ul>
+<p>Jobs finishing or failing can reach you as desktop notifications. <a href="workers.html">Workers and processes</a> covers Reverb and more workers.</p>
+
+<h2 id="mail">5. Catch its mail</h2>
+<p>Every email your apps send is caught, so nothing reaches a real inbox. Send one, then open the Mail viewer with {k("Ctrl", "Shift", "M")} to read it rendered, as plain text, or as its raw source. See <a href="mail-storage.html">Mail and storage</a>.</p>
+
+<h2 id="metrics">6. Watch its requests</h2>
+<p>Load a few pages of <code>blog</code>, then open the <strong>Metrics</strong> tab. Cards show its requests, response time, error rate, PHP memory, workers and logs, with charts over the last 15 minutes, hour or day. Below them are the HTTP requests by endpoint. Open one to see its latest requests: replay one, profile it as a flame graph, follow its trail, or copy it as a <code>curl</code> command. See <a href="metrics.html">Metrics and requests</a>.</p>
+
+<h2 id="tools">7. The Tools menu</h2>
+<p><strong>Tools</strong>, in the header, groups the app's tools by what they look at:</p>
+<div class="table-wrap"><table><thead><tr><th>Group</th><th>Tools</th></tr></thead><tbody>
+<tr><td><strong>Network</strong></td><td>Sharing</td></tr>
+<tr><td><strong>HTTP</strong></td><td>Request Graph and Request Trail</td></tr>
+<tr><td><strong>Code</strong></td><td>Dependencies and Event Chains</td></tr>
+<tr><td><strong>Insights</strong></td><td>Vulnerability Scan, Technical Debt and Architecture Handbook</td></tr>
+<tr><td><strong>Extensions</strong></td><td>Panels your extensions add to the app, once one does</td></tr>
+</tbody></table></div>
+<p>Each shows only where it applies: Event Chains and the Vulnerability Scan are for Laravel apps, and the request tools need a PHP app with an address. The Insights and Extensions are in <a href="#part-3">part three</a>.</p>
+
+<h3 id="request-graph">Request Graph</h3>
+<p>Tools › <strong>Request Graph</strong> draws every request to the app as it arrives, as the path it takes: the route, the middleware, the action, what it touched (queries, cache, views, jobs, mail and events) and the response. Turn on <strong>Step through</strong> and each request waits at every step until you press <strong>Next</strong> ({k("Right")} or {k("Enter")}); <strong>Run to end</strong> lets it finish. <strong>Pause</strong> stops watching, and <strong>Clear map</strong> starts afresh.</p>
+
+<h3 id="request-trail">Request Trail</h3>
+<p>Tools › <strong>Request Trail</strong> lets you pick a request and follow its trail: each step it took and how long each took, with the queries, events, views and mail along the way. Turn on <strong>Record request trails</strong> first. A failed request shows its exception and stack, a click away from the editor.</p>
+
+<h3 id="dependencies">Dependencies</h3>
+<p>Tools › <strong>Dependencies</strong> audits the app's Composer and JavaScript packages: how far behind each one is, and the known advisories against it. <strong>Wait before installing</strong> holds off on brand-new releases, where supply-chain attacks land. <strong>Update all</strong> stays within the versions your project allows, and <strong>Restore previous versions</strong> puts the lock files back. See <a href="security.html">Dependencies</a>.</p>
+
+<h3 id="event-chains">Event Chains</h3>
+<p>Tools › <strong>Event Chains</strong> maps a Laravel app's events: where each is dispatched, and what listens to it. Search for an event or listener, and show Laravel's own events too.</p>
+
+<h2 id="share">8. Share it</h2>
+{{{{figure:share}}}}
+<p>Tools › <strong>Sharing</strong> gives the app a public HTTPS address through a Cloudflare Quick Tunnel, with no account needed: for webhooks, demos and your phone. A share can ask for a password and end after an hour, a day or a week. <strong>Visitors</strong> lists who reached it, and a QR code opens it on your phone. Anyone with the address can reach the app while it is shared, so share only what you mean to. See <a href="sharing.html">Sharing and the network</a>.</p>
+
+<h2 id="notes">9. Keep notes</h2>
+<p>The <strong>Notes</strong> tab is a board of columns for the work the app needs. Add an <strong>Issue</strong> or a <strong>Sticky note</strong>, drag it between columns, assign it, label it and close it when it is done.</p>
+<ul>
+<li><strong>Issues</strong> live on Phun, so sign in with GitHub to use them. The board belongs to the app's git remote, so teammates with the same remote find the same board, kept to you or shared with one of your teams.</li>
+<li><strong>Sticky notes</strong> stay with the code, in the app's <code>.phun/notes/</code> folder (shared through git), or in <code>.phun/notes.local/</code> for you alone. In the editor, right-click a line and choose <strong>Add sticky note here</strong> to pin one to it.</li>
+</ul>
+<p><strong>Remind me</strong>, in a note's menu, sends you a notification when it is due. See <a href="issues.html">Notes</a>.</p>
+
+<p class="part-next"><code>blog</code> now has a database you can roll back, background work, caught mail and a public address. <a href="#part-3">Part three</a> checks it for security holes, measures its technical debt and writes its handbook.</p>
+'''
+
+
+def tutorial_inspect():
+    return f'''
+<p>The <strong>Insights</strong> in the Tools menu read the whole app and report on it. Then you make Phun your own with extensions.</p>
+
+<h2 id="scan">1. Run the Vulnerability Scan</h2>
+{shot("The Vulnerability Scan with both runs picked, part-way through a Pen Test: the step line and the findings so far.")}
+<p>Tools › <strong>Vulnerability Scan</strong> looks for security holes in a Laravel app. Pick what to run from the two cards, either or both:</p>
+<ul>
+<li><strong>Pen Test</strong> attacks the running app as a visitor and two test users. It takes a minute or two, and the database is put back afterwards.</li>
+<li><strong>Code Check</strong> reads the code for injection, unsafe output and backdoors, and for routes declared outside the routes files. It takes seconds and only reads files.</li>
+</ul>
+<p>Choose <strong>Run both</strong>, or <strong>Run Pen Test</strong> or <strong>Run Code Check</strong> for one.</p>
+
+<h3 id="pen-test">What the Pen Test does</h3>
+<ol class="steps">
+<li><b>It snapshots the database</b><p>Whatever happens, stopped, failed or done, the database is put back at the end, and the files the test uploaded are deleted. If it can't take the snapshot, it doesn't run.</p></li>
+<li><b>It sets the stage</b><p>A helper inside the app lists its routes, with the models they bind and the fields their controllers read. It makes two test users with the app's own model factories, signs each in, and makes records for each.</p></li>
+<li><b>It attacks</b><p>It sends requests to the app's own <code>.test</code> address on this machine and never follows a redirect, so nothing leaves your computer.</p></li>
+</ol>
+<p>What it tries falls into two kinds, which each finding is marked with:</p>
+<ul>
+<li><strong>Access</strong>: who can reach, see and change what. One user opening, changing or deleting another's records by their URL; signed-out changes; a normal user reaching admin pages; a profile form that saves an admin flag; missing CSRF protection; signed URLs that still work with the signature changed; guessable public files; a session that still works after signing out; and CORS that lets any site read signed-in answers.</li>
+<li><strong>Input</strong>: what the app does with what it is sent. SQL injection, blind and time-based included; input shown back as HTML (cross-site scripting); redirects to wherever a parameter says; the server fetching an address it is given; files read through a path; uploads disguised as something else that end up where they could run; shell commands and template code slipped into input; requests that make PHP load far too much; and sign-in and password reset with no limit on attempts.</li>
+</ul>
+<p>A model with no factory can't get test records, so the checks that need them are skipped; the results say which models, and why.</p>
+<div class="note"><span class="label">Your own app only</span><p>The Pen Test attacks the local copy of your app that Phun serves, on your own machine. Run it on code you own or are allowed to test.</p></div>
+
+<h3 id="live">Watch it run</h3>
+<p>While a run goes, a progress bar shows the check and how far along it is, and one line names the step running now; click it to open every step so far. Findings appear the moment they are found, and the last run's results are cleared. <strong>Stop</strong> ends a Pen Test early and puts the database back.</p>
+<p>You can leave the page while it runs: the scan carries on, the top of the window shows its percentage, and coming back shows it where it is.</p>
+
+<h3 id="results">Read the results</h3>
+<p>When it is done, the scan grades the app from A+ to F, out of 100. Each open finding takes points off by its severity: critical 25, high 12, medium 5 and low 1. Under the grade are the mix of severities and a line on what each run covered, such as how many requests the Pen Test sent and whether the database was put back.</p>
+<p>The findings are grouped worst first; filter them by <strong>All</strong>, <strong>Pen Test</strong> or <strong>Code Check</strong>. Open one to see why it matters and how to fix it:</p>
+<ul>
+<li>A Pen Test finding names the request that showed it, with <strong>Copy request</strong>.</li>
+<li>A Code Check finding opens the editor on its line.</li>
+<li><strong>Not an issue</strong> sets a finding aside, and <strong>Restore</strong> brings it back.</li>
+</ul>
+<p>Fix what it found and run it again: the scan tells you how many holes were fixed since the last run. With nothing left open, it shows <strong>All clear</strong>. Results stay on this computer.</p>
+
+<h3 id="report">Export a Security Report</h3>
+<p><strong>Export report</strong> saves the last results as a Security Report: the grade, every open finding with why it matters and how to fix it, and what was checked. Choose <strong>Export PDF</strong> for a styled document, with your logo, light or dark pages and an accent colour, or <strong>Export Markdown</strong> for plain text.</p>
+
+<h2 id="debt">2. Measure technical debt</h2>
+{{{{figure:technical-debt}}}}
+<p>Tools › <strong>Technical Debt</strong> lists the work your team put off and noted in the code (TODOs, fixes and workarounds), beside what Phun finds: unused imports, debugging calls left in, very long functions, deprecated PHP and more. Select an item to see its code, open it in the editor, or apply its <strong>Fix</strong> where one is safe; <strong>Fix all</strong> asks first. <strong>Not an issue</strong> hides an item for everyone, kept in <code>.phun/debt-dismissed.json</code> so committing it shares it with your team. See <a href="technical-debt.html">Technical Debt</a>.</p>
+
+<h2 id="handbook">3. Write the Architecture Handbook</h2>
+{shot("The Architecture Handbook: its Appearance card and the Contents, grouped, with a switch for each part.")}
+<p>Tools › <strong>Architecture Handbook</strong> describes how the app is built and how it runs in production, as a PDF in your app's theme or as Markdown for AI agents. Phun reads the app when you open it; <strong>Read again</strong> refreshes it.</p>
+<p><strong>Contents</strong> lists its parts by group. Each part has a switch, and parts with many items, such as routes, let you pick them one by one:</p>
+<ul>
+<li><strong>Application</strong>: an overview of its framework and stack; a diagram of how requests reach it in production, with its services and workers; its environment; its runtime dependencies with known advisories; and its project scripts.</li>
+<li><strong>HTTP</strong>: every route, with its method, URI, name, action and middleware.</li>
+<li><strong>Background work</strong>: scheduled tasks, queues and workers, events and listeners, and Artisan commands.</li>
+<li><strong>Data</strong>: the database engine and every table's columns, types and keys.</li>
+</ul>
+<p>It never includes secrets or data: the environment part lists the <code>.env</code> variable names but never their values, and the database part has no rows. Parts the app doesn't have are left out, and it says so.</p>
+<p><strong>Appearance</strong> sets the PDF's logo, light or dark pages and accent colour; the Markdown is plain text. Choose <strong>Export PDF</strong> or <strong>Export Markdown</strong> and pick where to save it.</p>
+
+<h2 id="extensions">4. Add extensions</h2>
+<p>Extensions add commands, buttons, panels, themes and automations to Phun. Open the <strong>Extensions</strong> tab:</p>
+<ul>
+<li><strong>Hub</strong> has the extensions other users share. Search, filter by tag, and <strong>Install</strong> one. Star the ones you like; signed in, the Starred filter finds them again.</li>
+<li><strong>Installed</strong> has a switch for each extension you have, and opens its code in the editor.</li>
+<li><strong>Create</strong> starts your own, from a blank extension or a template.</li>
+</ul>
+<p>Extensions are written in Phun Script, which is PHP: one class that extends <code>Extension</code>, run in a sandbox, using Phun's API from the <code>Phun</code> namespace. The editor completes the API as you type, with a guide and reference beside it, and saving reloads the extension. When an extension draws a panel for an app, it shows in that app's Tools menu under <strong>Extensions</strong>. Publish yours to the Hub when it is ready; a moderator approves each version first. See <a href="extensions.html">Extensions</a>.</p>
+
+<h2 id="agents">5. Work with AI agents</h2>
+<p><strong>Terminal</strong> › <strong>AI agents</strong> starts Claude Code, Codex, Gemini CLI or Grok in the app's folder, in the dock beside your other terminals. To let an agent work with Phun itself, turn on <strong>Enable Phun's MCP server</strong> in Settings › AI agents, and register Phun with your agent there. Agents can then list your apps, switch PHP, create databases, snapshot one before a migration and read caught mail; restoring and deleting snapshots stays with you. See <a href="ai-agents.html">AI agents</a>.</p>
+
+<h2 id="cli">6. Everything from the terminal</h2>
+<p>The app and the <code>phun</code> command share one background service, so a change in one shows in the other. Every command takes <code>--json</code>, which makes Phun easy to script:</p>
+{sh("phun status          # what is running", "phun apps --json     # your apps, for scripts", "phun doctor fix      # check the setup and repair what it safely can")}
+<p><a href="cli.html">The phun command</a> lists every command.</p>
+
+<h2 id="done">Where to go from here</h2>
+<p>You have built, wired, watched, secured and documented an app with Phun. The rest of these docs go deeper into each part: start with <a href="services.html">Services and infrastructure</a>, <a href="editor.html">The code editor</a> or <a href="diagnostics.html">Diagnostics</a>, and ask anything in Discussions.</p>
+'''
+
+
+TUTORIAL["parts"] = (
+    ("Your first app", "Create an app, open it over HTTPS, find your way around its page, edit its code and pick its PHP version.", tutorial),
+    ("Build it out", "A database and its snapshots, queues and the scheduler, caught mail, the requests your app serves, sharing and notes.", tutorial_build),
+    ("Inspect and extend", "The Vulnerability Scan, Technical Debt, the Architecture Handbook, extensions and AI agents.", tutorial_inspect),
+)
 
 
 # ── Applications ─────────────────────────────────────────────────────────
@@ -159,10 +415,10 @@ def applications():
 <h2 id="page">An application's page</h2>
 <p>Click an application to open its page. The header has:</p>
 <ul>
-<li><strong>Open</strong>: the code editor, the browser and the folder. A WordPress application also has <strong>WP Admin</strong>.</li>
+<li><strong>Open</strong>: the application in your <strong>Browser</strong>, or its folder (<strong>Path</strong>).</li>
+<li><strong>Editor</strong>: Phun's own code editor, open on this application; see <a href="editor.html">The code editor</a>. A WordPress application also has <strong>WP Admin</strong>.</li>
 <li><strong>Terminal</strong>: Artisan, Console, Tinker and Logs, and AI agents such as Claude Code; see <a href="terminals.html">Terminals and the dock</a>.</li>
-<li><strong>Tools</strong>: Sharing, Dependencies, the Live Request Graph, Trailed Request and Event Chains, where they apply.</li>
-<li><strong>Settings</strong>, always last.</li>
+<li><strong>Tools</strong>: the application's tools, in groups; see below.</li>
 </ul>
 <p>The tabs, each where it applies:</p>
 <ul>
@@ -170,10 +426,18 @@ def applications():
 <li><strong>Metrics</strong>: requests, response times, errors and the HTTP requests by endpoint; see <a href="metrics.html">Metrics and requests</a>.</li>
 <li><strong>Infrastructure</strong>: the canvas of its services; see <a href="services.html">Services</a>.</li>
 <li><strong>Schedule</strong> and <strong>Queue</strong>: for Laravel; see <a href="workers.html#schedule-tab">Workers and processes</a>.</li>
-<li><strong>Technical Debt</strong>: see <a href="technical-debt.html">Technical Debt</a>.</li>
-<li><strong>Issues</strong>: a board of issues and sticky notes for the application; see <a href="issues.html">Issues</a>.</li>
+<li><strong>Notes</strong>: a board of issues and sticky notes for the application; see <a href="issues.html">Notes</a>.</li>
+<li><strong>Settings</strong>, always last.</li>
 </ul>
-<p>The Tools menu opens <a href="sharing.html">Sharing</a>, <a href="security.html">Dependencies</a> and the <a href="request-graph.html">Live Request Graph, Trailed Request and Event Chains</a>.</p>
+{next_note("The Editor gets its own button beside Open, and Settings becomes the last tab. In 0.18.0, Open sits behind the Editor button's menu and Settings is the last button in the header.")}
+<p>The <strong>Tools</strong> menu groups the tools by what they look at, each where it applies:</p>
+<ul>
+<li><strong>Network</strong>: <a href="sharing.html">Sharing</a>.</li>
+<li><strong>HTTP</strong>: the <a href="request-graph.html">Request Graph and Request Trail</a>.</li>
+<li><strong>Code</strong>: <a href="security.html">Dependencies</a> and <a href="request-graph.html#events">Event Chains</a>.</li>
+<li><strong>Insights</strong>: the <a href="vulnerability-scan.html">Vulnerability Scan</a>, <a href="technical-debt.html">Technical Debt</a> and the <a href="architecture-handbook.html">Architecture Handbook</a>.</li>
+<li><strong>Extensions</strong>: the panels your <a href="extensions.html">extensions</a> add to the application, once one does.</li>
+</ul>
 <p><strong>Settings</strong> has a tab for each part down the side: under Application, <strong>General</strong> (group, path, URL, web root and, for WSL, ownership and networking), <strong>HTTPS</strong> and <strong>Environment variables</strong>; under Runtime, <strong>PHP</strong> and <strong>Node.js</strong>. See <a href="frameworks.html#environment">The environment</a>.</p>
 <p>Every application shows its framework and the libraries it uses, with their versions. When its setup is wrong, such as an <code>APP_URL</code> that is not the address Phun serves it on or an empty <code>APP_KEY</code>, the page lists it with a one-click fix.</p>
 
@@ -281,7 +545,7 @@ def projects():
 </ul>
 
 <h2 id="tabs">What else they get</h2>
-<p>Infrastructure, Technical Debt and Issues work as for any application. A web project also has Metrics and Tools › Sharing, and a Node.js project Tools › Dependencies. PHP settings, Xdebug, Composer and extra PHP instances are left out, and Technical Debt skips the PHP checks.</p>
+<p>Infrastructure, Notes and Tools › Technical Debt work as for any application. A web project also has Metrics and Tools › Sharing, and a Node.js project Tools › Dependencies. PHP settings, Xdebug, Composer and extra PHP instances are left out, and Technical Debt skips the PHP checks.</p>
 '''
 
 
@@ -528,7 +792,7 @@ def editor():
 <p>{k("Ctrl", ",")} ({k("Cmd", ",")} on macOS) opens the editor settings: General, Formatting, Icons and Shortcuts, including the font and its size ({k("Ctrl", "=")} and {k("Ctrl", "-")} in the editor). The default keys follow PhpStorm's, and every editor shortcut can be rebound.</p>
 
 <h2 id="sticky-notes">Sticky notes in the code</h2>
-<p>Right-click a line and choose <strong>Add sticky note here</strong> to pin a note to it. A folded-paper mark sits beside each line with a note; hover it to read, edit or open the board. See <a href="issues.html#sticky-notes">Issues</a>.</p>
+<p>Right-click a line and choose <strong>Add sticky note here</strong> to pin a note to it. A folded-paper mark sits beside each line with a note; hover it to read, edit or open the board. See <a href="issues.html#sticky-notes">Notes</a>.</p>
 '''
 
 
@@ -666,7 +930,7 @@ def logs():
 def issues():
     return f'''
 <h2 id="board">The board</h2>
-<p>Every application has an <strong>Issues</strong> tab: a board of columns for the work it needs. Add one from a column, or with <strong>Add a note</strong> at the top. The composer chooses between an <strong>Issue</strong> and a <strong>Sticky note</strong>, and between <strong>Only me</strong> and <strong>Team</strong>.</p>
+<p>Every application has a <strong>Notes</strong> tab: a board of columns for the work it needs. Add one from a column, or with <strong>Add a note</strong> at the top. The composer chooses between an <strong>Issue</strong> and a <strong>Sticky note</strong>, and between <strong>Only me</strong> and <strong>Team</strong>.</p>
 <ul>
 <li><strong>Move</strong> an issue by dragging it to another column or place, or with <strong>Move to</strong> in its menu.</li>
 <li><strong>Assign</strong> it, give it labels, and <strong>Close</strong> it as Completed, Not planned or Duplicate; <strong>Reopen</strong> brings it back. Closed issues hide until you show them, and <strong>Mentions you</strong> narrows the board to what mentions you.</li>
@@ -693,7 +957,7 @@ def technical_debt():
     return f'''
 {{{{figure:technical-debt}}}}
 <h2 id="notes">What your team noted</h2>
-<p>Each application has a <strong>Technical Debt</strong> tab. It lists the work your team put off and noted in the code: unfinished work, needed fixes, workarounds, things needing attention and known bugs. Each item shows its file and line, who it is for and what it says, grouped by file. Filter by kind, or search. An application with nothing noted gets a small celebration instead.</p>
+<p>Each application's Tools menu has <strong>Technical Debt</strong>, under Insights. It lists the work your team put off and noted in the code: unfinished work, needed fixes, workarounds, things needing attention and known bugs. Each item shows its file and line, who it is for and what it says, grouped by file. Filter by kind, or search. An application with nothing noted gets a small celebration instead.</p>
 
 <h2 id="smells">What Phun finds</h2>
 <p>Beside your team's notes, Phun lists:</p>
@@ -718,7 +982,7 @@ def technical_debt():
 <p>Mark an item <strong>Not an issue</strong> to hide it for everyone. The list is kept in <code>.phun/debt-dismissed.json</code> in the application, so committing it shares it with your team. A hidden item follows its line if the line moves, and comes back if the line changes. The <strong>Not an issue</strong> filter shows them, with <strong>Restore</strong>, and <strong>No longer in the code</strong> lists the ones whose code is gone, to remove.</p>
 
 <h2 id="settings">What counts as debt</h2>
-<p>The tab's settings, <strong>What counts as debt</strong>, are saved in <code>.phun/debt.json</code> so your team shares them:</p>
+<p>Its settings, <strong>What counts as debt</strong>, are saved in <code>.phun/debt.json</code> so your team shares them:</p>
 <ul>
 <li>Turn any check or note marker off.</li>
 <li>Add markers of your own, such as <code>REVIEW</code> or <code>@internal</code>, and phrases that make a plain comment possible debt, such as "slow query".</li>
@@ -728,7 +992,7 @@ def technical_debt():
 </ul>
 
 <h2 id="speed">Results</h2>
-<p>The list shows straight away, while the application's own Pint runs beside it, and the tab says what it is still reading. Results stay when you leave the tab and come back; <strong>Read again</strong>, a fix or a new PHP version reads afresh.</p>
+<p>The list shows straight away, while the application's own Pint runs beside it, and it says what it is still reading. Results stay when you leave it and come back; <strong>Read again</strong>, a fix or a new PHP version reads afresh.</p>
 '''
 
 
@@ -1005,7 +1269,7 @@ def metrics():
 <ul>
 <li><strong>Replayed</strong>, signed out and without a body, since Phun keeps neither.</li>
 <li><strong>Profiled</strong>; see <a href="debugging.html#profile">Profile a request</a>.</li>
-<li><strong>Trailed</strong>, to see its path through the application; see <a href="request-graph.html#trails">Trailed Request</a>.</li>
+<li><strong>Trailed</strong>, to see its path through the application; see <a href="request-graph.html#trails">Request Trail</a>.</li>
 <li><strong>Copied</strong> as a <code>curl</code> command.</li>
 <li><strong>Shown with its log lines</strong>, what the application wrote while it ran.</li>
 </ul>
@@ -1015,21 +1279,23 @@ def metrics():
 
 def request_graph():
     return f'''
-<h2 id="live">Live Request Graph</h2>
-<p>Tools › <strong>Live Request Graph</strong> watches each request travel through a Laravel application as it happens, in columns: the route, the middleware one by one, the controller action, the response, and everything it touched on the way, such as queries, cache calls, views, jobs, mail and events. Hover a step to light the whole path through it.</p>
+<p>The Tools menu's <strong>HTTP</strong> group has the Request Graph and the Request Trail, and its <strong>Code</strong> group has Event Chains.</p>
+
+<h2 id="live">Request Graph</h2>
+<p>Tools › <strong>Request Graph</strong> watches each request travel through a Laravel application as it happens, in columns: the route, the middleware one by one, the controller action, the response, and everything it touched on the way, such as queries, cache calls, views, jobs, mail and events. Hover a step to light the whole path through it.</p>
 <ul>
 <li><strong>Pause</strong> and <strong>Resume</strong> stop and start watching.</li>
 <li><strong>Step through</strong> holds each request at every step, from route to response, until you press <strong>Next</strong> ({k("Right")} or {k("Enter")}); <strong>Run to end</strong> lets it finish.</li>
-<li><strong>Clear map</strong> clears the graph and the requests listed under it, without deleting them from the HTTP requests or Trailed Request.</li>
+<li><strong>Clear map</strong> clears the graph and the requests listed under it, without deleting them from the HTTP requests or the Request Trail.</li>
 </ul>
 <p>It needs request trails on; the graph offers to turn them on.</p>
 
-<h2 id="trails">Trailed Request</h2>
-<p>Tools › <strong>Trailed Request</strong> lists the requests that have a trail, with <strong>Record request trails</strong> and an errors filter. A trail shows the request's path and timings step by step: Phun, PHP, boot, global middleware, routing, route middleware, the controller action, the response and terminate. The time Phun takes to receive a request is shown but not counted. When the request failed, the trail shows the exception and its stack, a click from the editor, and it suggests <code>php artisan optimize</code> where that would speed Laravel up.</p>
+<h2 id="trails">Request Trail</h2>
+<p>Tools › <strong>Request Trail</strong>: pick a request and follow its trail. It lists the requests that have one, with <strong>Record request trails</strong> and an errors filter. A trail shows the request's path and timings step by step: Phun, PHP, boot, global middleware, routing, route middleware, the controller action, the response and terminate. The time Phun takes to receive a request is shown but not counted. When the request failed, the trail shows the exception and its stack, a click from the editor, and it suggests <code>php artisan optimize</code> where that would speed Laravel up.</p>
 
 <h2 id="events">Event Chains</h2>
 <p>Tools › <strong>Event Chains</strong> draws a Laravel application's events as a map: where each one is dispatched, the event, and what listens to it. Search for an event or listener, and show Laravel's own events too.</p>
-<p>The Live Request Graph and Event Chains are for Laravel applications; Trailed Request needs a PHP application with an address.</p>
+<p>Event Chains is for Laravel applications. The Request Graph and the Request Trail need a PHP application with an address.</p>
 '''
 
 
@@ -1051,6 +1317,69 @@ def security():
 <h2 id="update-all">Update all, and go back</h2>
 <p><strong>Update all</strong> updates every Composer and JavaScript package within the versions your project allows (no new major versions), still waiting out new releases if Wait before installing is on, and lists what moved. The lock files are saved first: <strong>Restore previous versions</strong> puts them back and reinstalls.</p>
 {sh("phun security update blog", "phun security restore blog")}
+'''
+
+
+def vulnerability_scan():
+    return f'''
+<h2 id="open">Open it</h2>
+<p>A Laravel app's Tools menu has <strong>Vulnerability Scan</strong>, under Insights. It has two runs; pick either or both from their cards, then <strong>Run both</strong>, <strong>Run Pen Test</strong> or <strong>Run Code Check</strong>:</p>
+<ul>
+<li><strong>Pen Test</strong> attacks the running app as a visitor and two test users. It takes a minute or two, and the database is put back afterwards.</li>
+<li><strong>Code Check</strong> reads the code for injection, unsafe output and backdoors, and for routes declared outside the routes files. It takes seconds and only reads files.</li>
+</ul>
+<p>Results stay on this computer.</p>
+
+<h2 id="pen-test">The Pen Test</h2>
+<ol class="steps">
+<li><b>It snapshots the database</b><p>Whatever happens, stopped, failed or done, the database is put back at the end, and the files the test uploaded are deleted. If it can't take the snapshot, it doesn't run.</p></li>
+<li><b>It sets the stage</b><p>A helper inside the app lists its routes, with the models they bind and the fields their controllers read. It makes two test users with the app's own model factories, signs each in, and makes records for each.</p></li>
+<li><b>It attacks</b><p>It sends requests to the app's own <code>.test</code> address on this machine and never follows a redirect, so nothing leaves your computer.</p></li>
+</ol>
+<p>Each finding is marked with its kind:</p>
+<ul>
+<li><strong>Access</strong>: who can reach, see and change what. One user opening, changing or deleting another's records by their URL; signed-out changes; a normal user reaching admin pages; a profile form that saves an admin flag; missing CSRF protection; signed URLs that still work with the signature changed; guessable public files; a session that still works after signing out; and CORS that lets any site read signed-in answers.</li>
+<li><strong>Input</strong>: what the app does with what it is sent. SQL injection, blind and time-based included; input shown back as HTML; redirects to wherever a parameter says; the server fetching an address it is given; files read through a path; disguised uploads that end up where they could run; shell commands and template code slipped into input; requests that make PHP load far too much; and sign-in and password reset with no limit on attempts.</li>
+<li><strong>Code</strong>: what the Code Check read in the code.</li>
+</ul>
+<p>A model with no factory can't get test records, so the checks that need them are skipped; the results say which models, and why.</p>
+<div class="note"><span class="label">Your own app only</span><p>The Pen Test attacks the local copy of your app that Phun serves, on your own machine. Run it on code you own or are allowed to test.</p></div>
+
+<h2 id="live">Live steps</h2>
+<p>While a run goes, a progress bar shows the check and how far along it is, and one line names the step running now; click it to open every step so far. Findings appear the moment they are found, and the last run's results are cleared. <strong>Stop</strong> ends a Pen Test early and puts the database back.</p>
+<p>Leave the page and the scan carries on: the top of the window shows its percentage, and coming back shows it where it is.</p>
+
+<h2 id="results">Results</h2>
+<p>The scan grades the app from A+ to F, out of 100. Each open finding takes points off by its severity: critical 25, high 12, medium 5 and low 1. Under the grade are the mix of severities and a line on what each run covered, such as how many requests the Pen Test sent and whether the database was put back.</p>
+<ul>
+<li>Findings are grouped worst first, and filter by <strong>All</strong>, <strong>Pen Test</strong> or <strong>Code Check</strong>. Each says why it matters and how to fix it.</li>
+<li>A Pen Test finding names the request that showed it, with <strong>Copy request</strong>; a Code Check finding opens the editor on its line.</li>
+<li><strong>Not an issue</strong> sets a finding aside, and <strong>Restore</strong> brings it back.</li>
+<li>Each run is compared with the one before and says how many holes were fixed since. With nothing left open, it shows <strong>All clear</strong>.</li>
+</ul>
+
+<h2 id="report">The Security Report</h2>
+<p><strong>Export report</strong> saves the last results as a Security Report: the grade, every open finding with why it matters and how to fix it, and what was checked. <strong>Export PDF</strong> makes a styled document, with your logo, light or dark pages and an accent colour; <strong>Export Markdown</strong> writes plain text.</p>
+'''
+
+
+def architecture_handbook():
+    return f'''
+<h2 id="open">Open it</h2>
+<p>An app's Tools menu has <strong>Architecture Handbook</strong>, under Insights. It describes how the app is built and how it runs in production, as a PDF in the app's theme or as Markdown for AI agents. Phun reads the app when you open it, with a progress bar; <strong>Read again</strong> refreshes it.</p>
+
+<h2 id="contents">Contents</h2>
+<p>The parts are listed by group, each with a switch. Parts with many items, such as routes, let you pick them one by one; <strong>Select all</strong> and <strong>Select none</strong> do the whole list.</p>
+<ul>
+<li><strong>Application</strong>: an <strong>Overview</strong> of the framework, stack, runtime, web root and Git repository; <strong>Architecture and infrastructure</strong>, a diagram of how requests reach the app in production with its services, versions and workers; its <strong>Environment</strong>; its runtime <strong>Dependencies</strong> with known advisories; and its <strong>Project scripts</strong>.</li>
+<li><strong>HTTP</strong>: <strong>Routes and endpoints</strong>, each with its method, URI, name, action, middleware and what its doc comment says it does.</li>
+<li><strong>Background work</strong>: <strong>Scheduled tasks</strong>, <strong>Queues and workers</strong>, <strong>Events and listeners</strong>, and <strong>Artisan commands</strong>.</li>
+<li><strong>Data</strong>: the <strong>Database</strong> engine and every table's columns, types, keys and references.</li>
+</ul>
+<p>It never includes secrets or data: the environment part lists the <code>.env</code> variable names but never their values, and the database part has no rows. Development packages and development tools' routes are left out, and so are parts the app doesn't have, which it says.</p>
+
+<h2 id="export">Export</h2>
+<p><strong>Appearance</strong> sets the PDF's logo (a PNG, JPG or SVG on the cover and atop every page, kept for this app), light or dark pages, and the accent colour for section numbers, rules and the diagram's highlights. The Markdown is plain text, so none of this applies to it. Choose <strong>Export PDF</strong> or <strong>Export Markdown</strong> and pick where to save it.</p>
 '''
 
 
@@ -1130,9 +1459,10 @@ def palette():
 <p>Account › Key binds gives any action in the command palette a key of your own, plus the dock's actions for the application you are on. Press a key cap to record; {k("Esc")} cancels and {k("Backspace")} clears it. Phun asks before taking a key another action has, refuses keys that typing needs, and can reset each one. {k("Ctrl", "/")} shows every shortcut.</p>
 <div class="table-wrap"><table><thead><tr><th>Keys</th><th>What they do</th></tr></thead><tbody>
 <tr><td>{k("Ctrl", "K")}</td><td>The command palette ({k("Shift", "Cmd", "K")} on macOS)</td></tr>
-<tr><td>{k("Ctrl", "1")} to {k("Ctrl", "3")}</td><td>Community, Applications, Services</td></tr>
-<tr><td>{k("Ctrl", "4")} and {k("Ctrl", "5")}</td><td>Diagnostics and Bug reports</td></tr>
-<tr><td>{k("Ctrl", "6")} or {k("Ctrl", ",")}</td><td>Settings</td></tr>
+<tr><td>{k("Ctrl", "1")} to {k("Ctrl", "3")}</td><td>Applications, Services, Activity</td></tr>
+<tr><td>{k("Ctrl", "4")}</td><td>Diagnostics</td></tr>
+<tr><td>{k("Ctrl", "5")} or {k("Ctrl", ",")}</td><td>Settings</td></tr>
+<tr><td>{k("Ctrl", "6")}</td><td>Bug reports, in Settings</td></tr>
 <tr><td>{k("Ctrl", "7")}</td><td>Mail, in Services</td></tr>
 <tr><td>{k("Ctrl", "Shift", "M")}</td><td>The Mail viewer</td></tr>
 <tr><td>{k("Ctrl", "Shift", "N")} and {k("Ctrl", "Shift", "P")}</td><td>Link an application and park a folder</td></tr>
@@ -1144,7 +1474,7 @@ def palette():
 <tr><td>{k("Shift", "`")}</td><td>Its next open terminal</td></tr>
 <tr><td>{k("Ctrl", "/")}</td><td>Every shortcut</td></tr>
 </tbody></table></div>
-<p>On macOS, {k("Cmd")} takes the place of {k("Ctrl")} unless the table says otherwise. Extensions has no number key; the palette opens it.</p>
+<p>On macOS, {k("Cmd")} takes the place of {k("Ctrl")} unless the table says otherwise. Discussions and Extensions have no number key; the palette opens them.</p>
 
 <h2 id="themes">Themes</h2>
 {{{{figure:themes}}}}
@@ -1213,9 +1543,10 @@ def profiles():
 <li><strong>Badges</strong>: the badge shown next to your name, picked from the ones you hold, and the rest, each with its level, XP and when you got it.</li>
 <li><strong>Activity</strong>: a year of activity as a calendar. Hide it, and <strong>Show it</strong> brings it back.</li>
 <li><strong>Extensions</strong>: what someone has published on the <a href="extensions.html">extension hub</a>, once they have.</li>
-<li><strong>Achievements</strong>: every one unlocked, newest first, with a search. Secrets stay hidden until you find them yourself.</li>
+<li><strong>Achievements</strong>: the latest twelve, newest first, and a dialog with every one unlocked and a search. Secrets stay hidden until you find them yourself.</li>
+<li><strong>Comments</strong>, at the bottom: comment on a public profile.</li>
 </ul>
-<p>Your own profile also has <strong>Account</strong>. Signed out, <strong>Connect GitHub</strong> gives you one; a private profile is seen only by you.</p>
+<p>On someone else's profile, <strong>Follow</strong> them to see them on your activity feed, and <strong>Commend</strong> them, once each, for 50 XP to them. Your own profile also has <strong>Account</strong>. Signed out, <strong>Connect GitHub</strong> gives you one; a private profile is seen only by you.</p>
 
 <h2 id="xp">Levels and achievements</h2>
 <p>Using Phun earns XP: commits, achievements and badges all count, and your level climbs with it. There are over a thousand achievements for exploring Phun, its apps, code and services, plus secrets for the corners few people look in. Achievements are earned by doing things, not by opening a page or a single click.</p>
@@ -1226,7 +1557,7 @@ def profiles():
 <li><strong>Prolific</strong>, for writing code in the editor: XP for every line you save, with no top level, and an icon that deepens in colour and gathers more with every level.</li>
 <li><strong>Extension Contributor</strong>: a level and 250 XP for every extension of yours approved on the hub, a puzzle piece that gathers more every level.</li>
 <li><strong>Pest Control</strong>, for accepted bug reports, and <strong>Community Voice</strong>, for taking part in discussions.</li>
-<li><strong>Sponsor</strong>, with a level for every month you've sponsored Phun, and <strong>Past sponsor</strong>.</li>
+<li><strong>Commended</strong>: 50 XP for every commendation other users give you, growing as you gather more.</li>
 <li><strong>Beta Tester</strong>, which brings beta updates, and <strong>Years of Service</strong>, a level for every year.</li>
 </ul>
 
@@ -1237,11 +1568,18 @@ def profiles():
 
 def community():
     return f'''
-<h2 id="tab">The Community tab</h2>
-<p>Phun opens on <strong>Community</strong> ({k("Ctrl", "1")}). It has <strong>Activity</strong> and <strong>Discussions</strong>, and a Hall of Fame for sponsors. Signed out, it asks you to connect GitHub first.</p>
+<h2 id="tab">Activity and Discussions</h2>
+<p>Two of Phun's main tabs are for the people who use it: <strong>Activity</strong> ({k("Ctrl", "3")}) and <strong>Discussions</strong>. Both need GitHub; signed out, they ask you to connect it first. Phun works just the same without it.</p>
 
 <h2 id="around">Around Phun</h2>
-<p>Activity shows <strong>Around Phun</strong>: what Phun users reached lately, such as levels, achievements, badges, leaderboard milestones and newcomers, and new releases with their notes, grouped by day. It shows only users with a public profile and "Show my activity on my profile" on, and only public moments: never applications, paths or repositories. The <a href="profiles.html#leaderboards">leaderboards</a> sit beside it.</p>
+<p>Activity shows <strong>Around Phun</strong>: what Phun users reached lately, such as levels, achievements, badges, leaderboard milestones and newcomers, new extension reviews and profile comments, and new releases with their notes, grouped by day. It shows only users with a public profile and "Show my activity on my profile" on, and only public moments: never applications, paths or repositories.</p>
+<ul>
+<li><strong>Everyone</strong> or <strong>Following</strong>: see every public moment, or only the people you follow.</li>
+<li><strong>Cheer</strong> a moment someone reached.</li>
+<li><strong>Your week</strong>, above the feed, sums up your own week.</li>
+<li>While you <a href="sharing.html">share</a> an application, <strong>Showcase it on Community</strong> puts it on the feed, with how many people visited.</li>
+</ul>
+<p>The <a href="profiles.html#leaderboards">leaderboards</a> sit beside it.</p>
 
 <h2 id="discussions">Discussions</h2>
 <p>Discussions live in Phun, in categories.<strong>New discussion</strong>, or <strong>Ask a question</strong> in a Q&amp;A category, starts one, with a preview before posting and <strong>Formatting</strong> to show the Markdown and tags you can use.</p>
@@ -1253,9 +1591,6 @@ def community():
 </ul>
 <p>Upvotes and posts count towards the Community Voice badge.</p>
 
-<h2 id="sponsor">Sponsoring</h2>
-<p><strong>Sponsor</strong>, in the header, supports Phun's development. Sponsors get the Sponsor badge and a place in the Hall of Fame.</p>
-
 <h2 id="more">Teams and bug reports</h2>
 <p>Teams are in <a href="account.html#teams">Account › Teams</a>, and reporting a problem is in <a href="diagnostics.html#bug-reports">Bug reports</a>.</p>
 '''
@@ -1264,14 +1599,15 @@ def community():
 def extensions():
     return f'''
 <h2 id="tab">The Extensions tab</h2>
-<p>Extensions are your own commands, buttons, panels, themes and automations for Phun, written in Phun Script. The Extensions tab opens on the <strong>Hub</strong>, then <strong>Installed</strong>, <strong>Starred</strong> (signed in) and <strong>Create</strong>.</p>
+<p>Extensions are your own commands, buttons, panels, themes and automations for Phun, written in Phun Script. The Extensions tab opens on the <strong>Hub</strong>, beside <strong>Installed</strong>; <strong>Create</strong> starts a new one.</p>
 
 <h2 id="hub">The Hub</h2>
 <p>The Hub has extensions other users share. Search, sort by newest, name, stars or installs, and filter by tag (Theme, Services, CLI and more) or <strong>Official</strong>, for Phun's own. Each card shows what the extension does, its tags, who made it, its version and installs:</p>
 <ul>
 <li><strong>Install</strong> it, or <strong>Update</strong> when a newer version is out; <strong>See what changed</strong> shows the difference side by side.</li>
 <li><strong>View code</strong>, in its menu, shows its code before you install it.</li>
-<li>Star it to find it again on the Starred tab.</li>
+<li>Star it, and signed in, the <strong>Starred</strong> filter finds it again.</li>
+<li>Rate it and read its reviews, or write your own.</li>
 </ul>
 <p>Signed in, <strong>Yours</strong> lists what you published and where each review stands.</p>
 
@@ -1279,7 +1615,7 @@ def extensions():
 <p>Each installed extension has a switch to run it and says whether it is running, off or has a problem. Its menu has <strong>Edit code</strong>, <strong>Publish to the hub</strong> or <strong>Publish a new version</strong>, <strong>Take off the hub</strong>, and <strong>Delete</strong>, or <strong>Uninstall</strong> for one from the Hub. Installed has the Hub's search and filters too.</p>
 
 <h2 id="create">Create</h2>
-<p>Name it and pick a starting point: a blank extension or one of 23 templates, grouped by what they work with (user interface, themes, apps, services, the CLI and monitoring). Create switches it on and opens it in the code editor, with its console below and a guide and reference for Phun Script beside it.</p>
+<p><strong>Create</strong> opens a dialog. Name the extension and pick a starting point: a blank extension or a template, grouped by what they work with (user interface, themes, apps, services, the CLI and monitoring). Create switches it on and opens it in the code editor, with its console below and a guide and reference for Phun Script beside it.</p>
 <p>Phun Script is PHP: an extension is one class that extends <code>Extension</code>, run in a sandbox, and its events are methods such as <code>onAppCreated</code>. Phun's API is classes such as <code>UI</code>, <code>Timer</code> and <code>Apps</code>, imported from the <code>Phun</code> namespace (<code>use Phun\\UI;</code>). The editor completes the API as you type and explains each method on hover. Saving reloads the extension, and problems show at their line and on its card.</p>
 
 <h2 id="themes">Themes</h2>
@@ -1325,7 +1661,7 @@ PAGES = {
                       lede="Artisan, a console, Tinker and every log, in a dock that floats where you put it, a key away.", body=terminals),
     "technical-debt": dict(title="Technical Debt", icon="technical-debt", summary="The work your team put off, the code smells and the deprecated PHP, with fixes.",
                            lede="The work your team put off and noted in the code, beside the code smells and deprecated PHP Phun finds, with a fix where one is safe.", body=technical_debt),
-    "issues": dict(title="Issues", icon="issues", summary="A board of issues for each application, on Phun and shared with your teams, and sticky notes in the code.",
+    "issues": dict(title="Notes", icon="issues", summary="A board of issues for each application, on Phun and shared with your teams, and sticky notes in the code.",
                    lede="A board of issues for each application, kept on Phun and shared with your teams, beside sticky notes that stay with the code.", body=issues),
     "frameworks": dict(title="Frameworks", icon="framework-stack", summary="Laravel, Symfony, WordPress, CodeIgniter and HTML applications, and their settings.",
                        lede="Phun knows each framework: its workers, its console, where it reads its settings, and the libraries it uses.", body=frameworks),
@@ -1339,10 +1675,14 @@ PAGES = {
                       lede="Set a breakpoint, load the page and step through it, or profile a request to see where the time went.", body=debugging),
     "metrics": dict(title="Metrics and requests", icon="metrics", summary="Charts, the request inspector, replays and endpoints.",
                     lede="See what each application does: its requests, response times, errors, memory and CPU, and every recent request.", body=metrics),
-    "request-graph": dict(title="Live Request Graph", icon="request-graph", summary="Watch requests travel through a Laravel app, read their trails, and map its events.",
+    "request-graph": dict(title="Request Graph and Trail", icon="request-graph", summary="Watch requests travel through an app, follow their trails, and map its events.",
                           lede="Watch each request travel through a Laravel application step by step, read where its time went, and see which listeners each event reaches.", body=request_graph),
     "security": dict(title="Dependencies", icon="dependency-audits", summary="Dependency audits, a wait before new releases, and Composer packages.",
                      lede="Audit an application's dependencies, wait out brand-new releases, and manage its Composer packages.", body=security),
+    "vulnerability-scan": dict(title="Vulnerability Scan", icon="dependency-audits", summary="A Pen Test and a Code Check for a Laravel app's security holes, and a Security Report.",
+                               lede="Attack your Laravel app on your own machine and read its code for security holes, watch each step live, and export a Security Report.", body=vulnerability_scan),
+    "architecture-handbook": dict(title="Architecture Handbook", icon="framework-stack", summary="How an app is built and runs in production, as a PDF or Markdown.",
+                                  lede="A handbook of how your app is built and how it runs in production: routes, background work, data and services, as a PDF or as Markdown.", body=architecture_handbook),
     "diagnostics": dict(title="Diagnostics", icon="health-checks", summary="Health checks with fixes, a redacted report, and a daemon that won't start.",
                         lede="Health checks with a fix for each, a problem report with the secrets taken out, and what to do when the daemon will not start.", body=diagnostics),
     "notifications": dict(title="Notifications", icon="notifications", summary="Desktop notifications for jobs, mail, errors and more, with a chime.",
