@@ -32,6 +32,12 @@ import pages  # noqa: E402
 from pathlib import Path  # noqa: E402
 
 SITE_URL = "https://cloudcake.github.io/phun/"
+
+# The card a shared link shows (og.png, 1200x630, drawn from og-banner.html), described for screen readers.
+OG_ALT = (
+    "Phun, your pocket-sized dev playground: every app at its own .test address over trusted HTTPS, "
+    "with vulnerability scans, architecture handbooks, live request graphs and AI agents built in."
+)
 GITHUB = "https://github.com/cloudcake/phun"
 RELEASES = GITHUB + "/releases/latest"
 DISCUSSIONS = GITHUB + "/discussions"
@@ -315,9 +321,19 @@ def shell(title, description, body, root, current="", docs_menu=False):
 <meta name="description" content="{esc(description)}">
 <meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="Phun">
 <meta property="og:title" content="{esc(full_title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:type" content="website">
+<meta property="og:image" content="{SITE_URL}og.png?v={asset_version('og.png')}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(OG_ALT)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(full_title)}">
+<meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{SITE_URL}og.png?v={asset_version('og.png')}">
+<meta name="twitter:image:alt" content="{esc(OG_ALT)}">
 <link rel="icon" href="{root}favicon.svg?v={asset_version('favicon')}" type="image/svg+xml">
 <link rel="stylesheet" href="{root}assets/site.css?v={asset_version('site.css')}">
 {THEME_BOOT}
@@ -489,6 +505,8 @@ def main():
     os.makedirs(os.path.join(OUT, "assets"))
     for name in ("site.css", "site.js"):
         shutil.copy(os.path.join(HERE, name), os.path.join(OUT, "assets", name))
+    # The share card, at the site's root where crawlers fetch it.
+    shutil.copy(os.path.join(HERE, "og.png"), os.path.join(OUT, "og.png"))
     files = {"index.html": home(), "tutorial.html": tutorial_page(), "favicon.svg": favicon(), ".nojekyll": ""}
     for _, slugs in pages.NAV:
         for slug in slugs:
