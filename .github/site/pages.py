@@ -29,7 +29,7 @@ NAV = (
     ("Working in Phun", ("editor", "git", "debugging", "terminals", "logs", "technical-debt", "issues")),
     ("Insight", ("metrics", "request-graph", "security", "vulnerability-scan", "architecture-handbook", "diagnostics", "notifications")),
     ("You and Phun", ("account", "profiles", "community", "extensions")),
-    ("Phun itself", ("palette", "ai-agents", "updates", "collaboration", "cli")),
+    ("Phun itself", ("palette", "ai-agents", "mcp-setup", "updates", "collaboration", "cli")),
 )
 
 HOME_FEATURES = (
@@ -368,7 +368,7 @@ def tutorial_inspect():
 <p>Extensions are written in Phun Script, which is PHP: one class that extends <code>Extension</code>, run in a sandbox, using Phun's API from the <code>Phun</code> namespace. The editor completes the API as you type, with a guide and reference beside it, and saving reloads the extension. When an extension draws a panel for an app, it shows in that app's Tools menu under <strong>Extensions</strong>. Publish yours to the Hub when it is ready; a moderator approves each version first. See <a href="extensions.html">Extensions</a>.</p>
 
 <h2 id="agents">5. Work with AI agents</h2>
-<p><strong>Terminal</strong> › <strong>AI agents</strong> starts Claude Code, Codex, Gemini CLI or Grok in the app's folder, in the dock beside your other terminals. To let an agent work with Phun itself, turn on <strong>Enable Phun's MCP server</strong> in Settings › AI agents, and register Phun with your agent there. Agents can then list your apps, switch PHP, create databases, snapshot one before a migration and read caught mail; restoring and deleting snapshots stays with you. See <a href="ai-agents.html">AI agents</a>.</p>
+<p><strong>Terminal</strong> › <strong>AI agents</strong> starts Claude Code, Codex, Gemini CLI or Grok in the app's folder, in the dock beside your other terminals. To let an agent work with Phun itself, turn on <strong>Enable Phun's MCP server</strong> in Settings › AI agents and connect your agent to it, as <a href="mcp-setup.html">Set up the MCP server</a> shows. Agents can then list your apps, switch PHP, create databases, snapshot one before a migration and read caught mail. See <a href="ai-agents.html">AI agents</a> for the rest, and for what they ask you first.</p>
 
 <h2 id="cli">6. Everything from the terminal</h2>
 <p>The app and the <code>phun</code> command share one background service, so a change in one shows in the other. Every command takes <code>--json</code>, which makes Phun easy to script:</p>
@@ -1479,18 +1479,116 @@ def ai_agents():
     return f'''
 {{{{figure:mcp}}}}
 <h2 id="mcp">An MCP server for AI agents</h2>
-<p>Phun can serve its tools to AI coding agents on your machine over MCP, the Model Context Protocol, so agents such as Claude Code can list your applications, switch PHP, create databases, snapshot a database before a migration and read caught mail. Agents cannot restore or delete snapshots; that stays with you.</p>
-<ol class="steps">
-<li><b>Turn it on</b><p>Settings › AI agents › <strong>Enable Phun's MCP server</strong>, or <code>phun settings mcp on</code>.</p></li>
-<li><b>Register Phun with your agent</b><p>The same section registers Phun with your agent. For Claude Code by hand:</p>
-{sh("claude mcp add --scope user phun -- phun mcp")}</li>
-</ol>
+<p>Phun can serve its tools to AI coding agents on your machine over MCP, the Model Context Protocol. Once it's on, an agent such as Claude Code, Claude Desktop, Cursor, GitHub Copilot or Codex can look after your apps for you: set one up, switch its PHP, start the database it needs, run its migrations, read its logs and see why a queued job failed. You ask in your own words, and the agent picks Phun's tools.</p>
+<p>Setting it up takes a minute: see <a href="mcp-setup.html">Set up the MCP server</a>.</p>
+
+<h2 id="what">What agents can do</h2>
+{next_note("Agents get most of the tools below in the next release. Today they can work with apps, domains and proxies, PHP, the services list, databases (list, create and snapshot), caught mail, and Phun's status and checks.")}
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>What agents can do</th><th>Ask for example</th></tr></thead><tbody>
+<tr><td>Apps</td><td>List, create, link and park apps, set their PHP version and HTTPS, add domains and proxies, group them, and add PHP pools behind an app.</td><td>"Create a Laravel app called shop with Vue and MySQL."</td></tr>
+<tr><td>PHP and Node.js</td><td>List and install versions, set the default, change <code>php.ini</code> settings, restart a PHP version, pin an app to a Node.js version, and turn Xdebug on for an app.</td><td>"Raise memory_limit to 512M and restart PHP 8.4."</td></tr>
+<tr><td>Services</td><td>List, start, stop and restart services, and read their logs.</td><td>"Redis won't connect. Check its log and restart it."</td></tr>
+<tr><td>Databases</td><td>List databases and tables, describe a schema, read a page of rows, create a database, take and restore snapshots, and back up to or restore from a <code>.sql</code> file.</td><td>"Snapshot shop's database, then run the migrations."</td></tr>
+<tr><td>Laravel</td><td>Run <code>migrate</code>, <code>storage:link</code>, <code>optimize:clear</code> and <code>key:generate</code>.</td><td>"Run shop's migrations and clear its caches."</td></tr>
+<tr><td>Packages</td><td>List an app's Composer packages, update, require or remove one, install everything from the lock files, scan for outdated and vulnerable packages, and run the dependency audit.</td><td>"Which of shop's packages have security advisories?"</td></tr>
+<tr><td>Settings and logs</td><td>Read an app's <code>.env</code> with secrets hidden, set an ordinary key, read and empty its logs, and see the requests it served lately.</td><td>"Why does /checkout return 500? Check the Laravel log."</td></tr>
+<tr><td>Queues and schedules</td><td>List scheduled tasks, waiting and failed jobs, and recent runs, retry failed jobs, and delete one.</td><td>"Show shop's failed jobs and retry them."</td></tr>
+<tr><td>Other runtimes</td><td>See and start, stop or restart a Node.js, C#, Go, Rust or Python app.</td><td>"Restart the api app and tell me if it comes back."</td></tr>
+<tr><td>Storage and sharing</td><td>List, create and open up local storage buckets, see which apps are shared on a tunnel, stop sharing one, and see what Phun listens on.</td><td>"Make a private bucket called uploads for shop."</td></tr>
+<tr><td>Phun itself</td><td>Check Phun's status and run its checks, read caught mail, list certificates and renew an app's, and read your Phun Scripts.</td><td>"Did the password reset email go out? Show me the link in it."</td></tr>
+</tbody></table></div>
+<p>Long jobs, such as creating an app or installing PHP, Node.js or a package, run in the background. The agent follows them to the end by itself.</p>
+
+<h2 id="permissions">What runs without asking</h2>
+<p>Settings › Security › <strong>AI agents</strong> decides what agents may do. Phun checks every call an agent makes against it.</p>
+<ul>
+<li><strong>Ask before destructive tools</strong> is on by default. When an agent wants to remove, stop, restore or empty something, such as a proxy, a service, a database or a log, Phun asks you in its window first. A few tools ask only in their risky cases: generating a new <code>APP_KEY</code>, removing a package, stopping an app, and making a bucket public. With no answer within a minute, or with Phun's window closed, the agent is told no.</li>
+<li><strong>Read-only mode</strong> lets agents look but not change anything: they can list, read and check, and nothing else runs.</li>
+<li>Each tool has its own switch, under <strong>Tools that read</strong>, <strong>Tools that change things</strong> and <strong>Tools that remove or stop things</strong>. Switch off any tool you'd rather agents never use; the agent is told the tool is off.</li>
+<li><strong>View activity</strong> lists the tools agents called lately, which agent called each, and whether it was allowed, denied or failed.</li>
+</ul>
+
+<h2 id="left-out">What agents can't do</h2>
+<p>Some things stay with you, whatever the settings say, because they can't be undone or reach beyond your machine:</p>
+<ul>
+<li>Run SQL of their own, drop a database, or delete snapshots, buckets, files in storage or caught mail.</li>
+<li>Uninstall PHP, Node.js or a service, or unlink or unpark an app.</li>
+<li>Stop or restart Phun itself.</li>
+<li>Share an app on a public tunnel. They can stop a share, never start one, and a proxy can only point at your own machine.</li>
+<li>Read or write secrets. Passwords, keys and tokens in <code>.env</code> reach the agent hidden, and it can't set them. Set those yourself.</li>
+<li>Write, switch on or run Phun Scripts, add PHP extensions, or run artisan commands beyond the four above.</li>
+</ul>
+<p>Everything the app does, the <code>phun</code> command does too, for when you want to do one of these yourself.</p>
 
 <h2 id="consoles">Agents in the dock</h2>
 <p>An application's Terminal menu starts <strong>Claude Code</strong>, <strong>Codex</strong>, <strong>Gemini CLI</strong> or <strong>Grok</strong> in its folder. Each runs in the dock with the other consoles, its pill named for its agent; see <a href="terminals.html">Terminals and the dock</a>.</p>
 
 <h2 id="cli">The command line, for agents and scripts</h2>
 <p>Every <code>phun</code> command takes <code>--json</code>, and <code>phun request '&lt;json&gt;'</code> sends any request to the daemon and prints its JSON reply. <code>phun editor</code> reads, writes, searches, formats and refactors an application's files the way the app's code editor does; see <a href="cli.html#code">the command reference</a>.</p>
+'''
+
+
+def mcp_setup():
+    claude_json = (
+        '{',
+        '  "mcpServers": {',
+        '    "phun": { "command": "phun", "args": ["mcp"] }',
+        '  }',
+        '}',
+    )
+    copilot_json = (
+        '{',
+        '  "mcpServers": {',
+        '    "phun": { "type": "stdio", "command": "phun", "args": ["mcp"] }',
+        '  }',
+        '}',
+    )
+    return f'''
+<p>Two steps: turn on Phun's MCP server, then tell your agent where to find it. Agents talk to Phun through the <code>phun mcp</code> command, which your agent starts for itself, so nothing listens on the network.</p>
+
+<h2 id="turn-on">1. Turn on the MCP server</h2>
+<p>In Settings › <strong>AI agents</strong>, switch on <strong>Enable Phun's MCP server</strong>. From a terminal it's:</p>
+{sh("phun settings mcp on")}
+<p>Agents need the <code>phun</code> command on your PATH. Phun offers to put it there on <a href="first-launch.html">first launch</a>. On macOS, Diagnostics › <strong>Terminal CLI</strong> does it too, and Settings › AI agents points you there until it's done. To check, run <code>phun status</code> in a new terminal.</p>
+<p>Desktop apps such as Claude Desktop, Cursor and VS Code don't always see the PATH your terminal has. If one says it can't start <code>phun</code>, use its full path in place of <code>"phun"</code> in the snippets below. This prints it:</p>
+{sh("command -v phun              # macOS and Linux", "(Get-Command phun).Source    # Windows PowerShell")}
+
+<h2 id="claude-code">Claude Code</h2>
+<p>Run this once, and every Claude Code session on your machine can use Phun:</p>
+{sh("claude mcp add --scope user phun -- phun mcp")}
+<p>To check, run <code>claude mcp list</code>, which should show phun as connected, or type <code>/mcp</code> in a session.</p>
+
+<h2 id="claude-desktop">Claude Desktop</h2>
+<p>In Claude Desktop, open Settings › <strong>Developer</strong> › <strong>Edit Config</strong>. That opens <code>claude_desktop_config.json</code>. Add Phun under <code>mcpServers</code>, keeping any servers already there:</p>
+{sh(*claude_json)}
+<p>The file lives in <code>~/Library/Application Support/Claude/</code> on macOS and <code>%APPDATA%\\Claude\\</code> on Windows. Quit Claude Desktop fully and open it again. Phun then shows among your connectors, under <strong>Manage connectors</strong>.</p>
+
+<h2 id="cursor">Cursor</h2>
+<p>Add the same <code>mcpServers</code> entry to <code>~/.cursor/mcp.json</code> for every project, or to <code>.cursor/mcp.json</code> in one project's folder:</p>
+{sh(*claude_json)}
+<p>Cursor's settings list Phun under MCP with its tools once it has started it.</p>
+
+<h2 id="vs-code">VS Code and GitHub Copilot</h2>
+<p>Copilot reads MCP servers from <code>~/.copilot/mcp-config.json</code>, for every workspace. Add Phun there; Copilot's entries need <code>"type": "stdio"</code>:</p>
+{sh(*copilot_json)}
+<p>To check, run <strong>MCP: List Servers</strong> from the Command Palette and look for phun, then ask Copilot something that needs Phun, such as listing your apps.</p>
+
+<h2 id="codex">Codex</h2>
+<p>Run this once:</p>
+{sh("codex mcp add phun -- phun mcp")}
+<p>Or add it to <code>~/.codex/config.toml</code> yourself:</p>
+{sh("[mcp_servers.phun]", 'command = "phun"', 'args = ["mcp"]')}
+<p>To check, run <code>codex mcp list</code>, or type <code>/mcp</code> in Codex.</p>
+
+<h2 id="other">Other agents</h2>
+<p>Any agent that can start a local MCP server over stdio works. Give it the command <code>phun</code> with the argument <code>mcp</code>; most take the <code>mcpServers</code> snippet above as it is.</p>
+
+<h2 id="check">Check that it works</h2>
+<p>Ask your agent: "List my Phun apps." It should answer with your apps and their <code>.test</code> addresses. Then open Settings › Security › AI agents › <strong>View activity</strong>: the call is there, with the name of the agent that made it.</p>
+<p>If the agent says Phun's tools are turned off, switch on <strong>Enable Phun's MCP server</strong> and ask again; there's no need to restart the agent. If it says Phun isn't running, open Phun or run <code>phun status</code>. If the agent doesn't list Phun at all, check the path to <code>phun</code>, as above.</p>
+
+<h2 id="next">Next</h2>
+<p>See <a href="ai-agents.html">AI agents</a> for what agents can do with Phun, what they ask you first, and how to limit them.</p>
 '''
 
 
@@ -1690,8 +1788,10 @@ PAGES = {
                        lede="Add commands, buttons, panels, themes and automations to Phun, from the Hub or written yourself in Phun Script.", body=extensions),
     "palette": dict(title="Palette, keys and themes", icon="command-palette", summary="The command palette, key binds of your own, and light, dark and theme extensions.",
                     lede="Every page, application and action a few keystrokes away, on keys of your own, in the theme you like.", body=palette),
-    "ai-agents": dict(title="AI agents", icon="mcp", summary="An MCP server so agents such as Claude Code can work with Phun.",
-                      lede="Let AI coding agents on your machine manage Phun over MCP.", body=ai_agents),
+    "ai-agents": dict(title="AI agents", icon="mcp", summary="What AI agents can do with Phun over MCP, and what they ask you first.",
+                      lede="Let AI coding agents on your machine look after your apps, services and databases over MCP, with you deciding what they may do.", body=ai_agents),
+    "mcp-setup": dict(title="Set up the MCP server", icon="mcp", summary="Connect Claude Code, Claude Desktop, Cursor, Copilot or Codex to Phun.",
+                      lede="Turn on Phun's MCP server and connect your agent to it: Claude Code, Claude Desktop, Cursor, VS Code with Copilot, or Codex.", body=mcp_setup),
     "updates": dict(title="Updates and rollback", icon="updates", summary="Update Phun from the app, try betas, and go back if a version gives you trouble.",
                     lede="Phun checks for new versions and installs them from the app, with the release notes beside them.", body=updates),
     "collaboration": dict(title="Collaboration", icon="share", summary="Invite teammates into your Phun, end-to-end encrypted.",
