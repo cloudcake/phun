@@ -77,7 +77,7 @@
 <li><strong>C#</strong>: <strong>.NET</strong> and <strong>Unity</strong>.</li>
 <li><strong>Go</strong>, <strong>Rust</strong> and <strong>Python</strong>.</li>
 </ul>
-<p>Each PHP starter asks for a name, a folder and the PHP version the application runs on, and says when a version is too old for the framework. It checks first for what it needs, such as Composer or the Laravel installer, offers to install what is missing, then shows each step as it runs. Node.js, C#, Go, Rust, Python and Unity have <a href="projects.html">a page of their own</a>.</p>
+<p>Each PHP starter asks for a name, a folder and the PHP version the application runs on, and says when a version is too old for the framework. It checks first for what it needs, such as Composer or the Laravel CLI, offers to install what is missing, then shows each step as it runs. Node.js, C#, Go, Rust, Python and Unity have <a href="projects.html">a page of their own</a>.</p>
 
 <h2 id="existing">Existing Project</h2>
 <p>Pick <strong>On this computer</strong> and a folder, and Phun looks at what it holds before adding it:</p>
@@ -92,7 +92,7 @@
 <p>The last step of each starter can create a GitHub repository for the new application, under your account or an organisation where Phun's GitHub app is installed, private or public. Once the application is ready, Phun creates the repository, makes the folder a git repository with a first commit if it is not one yet, and pushes it. Phun signs that push in with your GitHub sign-in for that one command; nothing is saved in the repository. Signed out, the same place offers to sign in to GitHub first.</p>
 
 <h2 id="laravel">Laravel</h2>
-<p>The Laravel starter runs the Laravel installer with the choices it would ask in a terminal:</p>
+<p>The Laravel starter runs the Laravel CLI with the choices it would ask in a terminal:</p>
 <ul>
 <li><strong>Template</strong>: <strong>Full Stack</strong>, the regular Laravel app; <strong>Filament</strong>, which adds the latest Filament with an admin panel at <code>/admin</code> (add a user to sign in with <code>php artisan make:filament-user</code>); or <strong>Micro Service</strong>, an API with no frontend: no <code>package.json</code>, Vite, frontend resources or npm scripts, and its classes in <code>service/</code> under the <code>Service\</code> namespace instead of <code>app/</code>. When git is on, the template's changes are committed after Laravel's first commit.</li>
 <li><strong>Starter kit</strong>: none, React, Vue, Livewire or Svelte, or a community kit by its package name.</li>

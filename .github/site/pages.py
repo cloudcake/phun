@@ -158,8 +158,8 @@ def tutorial():
 <p>On the Applications tab, choose <strong>Create</strong>, then <strong>PHP</strong> › <strong>Laravel</strong>.</p>
 <ol class="steps">
 <li><b>Name it</b><p>Call it <code>blog</code>, pick the folder it goes in, and pick the PHP version it runs on. Phun says when a version is too old for the framework.</p></li>
-<li><b>Choose what Laravel asks</b><p>The same choices the Laravel installer asks in a terminal: the template (<strong>Full Stack</strong> is the regular app), a starter kit, authentication, how to install the frontend, Pest or PHPUnit, and the database. Pick <strong>SQLite</strong> for now; you will add MySQL in part two.</p></li>
-<li><b>Let it run</b><p>Phun checks for what it needs, such as Composer and the Laravel installer, offers to install anything missing, and shows each step as it runs. The last step can also create a GitHub repository for the app; it is optional.</p></li>
+<li><b>Choose what Laravel asks</b><p>The same choices <code>laravel new</code> asks in a terminal: the template (<strong>Full Stack</strong> is the regular app), a starter kit, authentication, how to install the frontend, Pest or PHPUnit, and the database. Pick <strong>SQLite</strong> for now; you will add MySQL in part two.</p></li>
+<li><b>Let it run</b><p>Phun checks for what it needs, such as Composer and the Laravel CLI, offers to install anything missing, and shows each step as it runs. The last step can also create a GitHub repository for the app; it is optional.</p></li>
 </ol>
 <p>Already have a project? Choose Create › <strong>Existing Project</strong> to add a folder on this computer or clone a Git repository, or run this in the project's folder:</p>
 {sh("phun link   # serve this folder at <folder>.test")}
@@ -187,7 +187,6 @@ def tutorial():
 <tr><td><strong>Notes</strong></td><td>A board of issues and sticky notes for the app.</td></tr>
 <tr><td><strong>Settings</strong></td><td>Always last: General, HTTPS, Environment variables, PHP and Node.js.</td></tr>
 </tbody></table></div>
-{next_note("The Editor gets its own button beside Open, and Settings becomes the last tab. In 0.18.0, Open sits behind the Editor button's menu and Settings is the last button in the header.")}
 
 <h2 id="edit">4. Edit some code</h2>
 <p>Choose <strong>Editor</strong>. The code editor fills the window with the app's files on the left. Open <code>routes/web.php</code> and add a route:</p>
@@ -422,7 +421,6 @@ def applications():
 <li><strong>Notes</strong>: a board of issues and sticky notes for the application; see <a href="issues.html">Notes</a>.</li>
 <li><strong>Settings</strong>, always last.</li>
 </ul>
-{next_note("The Editor gets its own button beside Open, and Settings becomes the last tab. In 0.18.0, Open sits behind the Editor button's menu and Settings is the last button in the header.")}
 <p>The <strong>Tools</strong> menu groups the tools by what they look at, each where it applies:</p>
 <ul>
 <li><strong>Network</strong>: <a href="sharing.html">Sharing</a>.</li>
@@ -465,7 +463,7 @@ def create():
 <li><strong>C#</strong>: <strong>.NET</strong> and <strong>Unity</strong>.</li>
 <li><strong>Go</strong>, <strong>Rust</strong> and <strong>Python</strong>.</li>
 </ul>
-<p>Each PHP starter asks for a name, a folder and the PHP version the application runs on, and says when a version is too old for the framework. It checks first for what it needs, such as Composer or the Laravel installer, offers to install what is missing, then shows each step as it runs. Node.js, C#, Go, Rust, Python and Unity have <a href="projects.html">a page of their own</a>.</p>
+<p>Each PHP starter asks for a name, a folder and the PHP version the application runs on, and says when a version is too old for the framework. It checks first for what it needs, such as Composer or the Laravel CLI, offers to install what is missing, then shows each step as it runs. Node.js, C#, Go, Rust, Python and Unity have <a href="projects.html">a page of their own</a>.</p>
 
 <h2 id="existing">Existing Project</h2>
 <p>Pick <strong>On this computer</strong> and a folder, and Phun looks at what it holds before adding it:</p>
@@ -480,7 +478,7 @@ def create():
 <p>The last step of each starter can create a GitHub repository for the new application, under your account or an organisation where Phun's GitHub app is installed, private or public. Once the application is ready, Phun creates the repository, makes the folder a git repository with a first commit if it is not one yet, and pushes it. Phun signs that push in with your GitHub sign-in for that one command; nothing is saved in the repository. Signed out, the same place offers to sign in to GitHub first.</p>
 
 <h2 id="laravel">Laravel</h2>
-<p>The Laravel starter runs the Laravel installer with the choices it would ask in a terminal:</p>
+<p>The Laravel starter runs the Laravel CLI with the choices it would ask in a terminal:</p>
 <ul>
 <li><strong>Template</strong>: <strong>Full Stack</strong>, the regular Laravel app; <strong>Filament</strong>, which adds the latest Filament with an admin panel at <code>/admin</code> (add a user to sign in with <code>php artisan make:filament-user</code>); or <strong>Micro Service</strong>, an API with no frontend: no <code>package.json</code>, Vite, frontend resources or npm scripts, and its classes in <code>service/</code> under the <code>Service\\</code> namespace instead of <code>app/</code>. When git is on, the template's changes are committed after Laravel's first commit.</li>
 <li><strong>Starter kit</strong>: none, React, Vue, Livewire or Svelte, or a community kit by its package name.</li>
@@ -607,7 +605,7 @@ def services():
 <p>Caught mail and S3-compatible storage have their own page, <a href="mail-storage.html">Mail and storage</a>, and the database browser and schema canvas are in <a href="databases.html">Databases</a>.</p>
 
 <h2 id="tools">Developer tools</h2>
-<p>Composer, Node.js, Bun, the Laravel installer, WP-CLI, Chrome for Testing and Git install when you need them, without a system package manager, and Node.js versions sit side by side; see <a href="developer-tools.html">Developer tools and Node.js</a>.</p>
+<p>Composer, Node.js, Bun, the Laravel CLI, WP-CLI, Chrome for Testing and Git install when you need them, without a system package manager, and Node.js versions sit side by side; see <a href="developer-tools.html">Developer tools and Node.js</a>.</p>
 '''
 
 
@@ -621,12 +619,12 @@ def developer_tools():
 <li><strong>Node.js</strong>, with <code>npm</code> and <code>npx</code>, for building frontend assets. More versions are below.</li>
 <li><strong>Bun</strong>, a JavaScript runtime and package manager.</li>
 <li><strong>Node Version Manager</strong>, for installing and switching Node.js versions yourself (not on Windows).</li>
-<li><strong>The Laravel installer</strong>, <code>laravel new</code>.</li>
+<li><strong>The Laravel CLI</strong>, <code>laravel new</code>. If you installed your own in <code>~/.laravel/bin</code>, Phun uses yours instead.</li>
 <li><strong>WordPress CLI</strong>, the <code>wp</code> command.</li>
 <li><strong>Chrome for Testing</strong> and the ChromeDriver built for it, as <code>chrome</code> and <code>chromedriver</code>, for browser tests with Laravel Dusk or Symfony Panther.</li>
 <li><strong>Git</strong>: Phun's own on Windows. On macOS and Linux the row shows only while git is missing, and installs it the system's way.</li>
 </ul>
-<p>The Laravel installer and WordPress CLI need Phun's Composer; installing one without it offers to install Composer first. A tool already on your PATH from another install shows as <strong>External</strong>: Phun leaves that copy alone, <strong>Install managed copy</strong> adds Phun's, and its own copy takes precedence once you install it.</p>
+<p>The WordPress CLI needs Phun's Composer; installing it without Composer offers to install Composer first. A tool already on your PATH from another install shows as <strong>External</strong>: Phun leaves that copy alone, <strong>Install managed copy</strong> adds Phun's, and its own copy takes precedence once you install it.</p>
 <p>The .NET SDK, Go, Rust and uv are not listed: a project that needs one offers it on its page; see <a href="projects.html#toolchain">The toolchain</a>. Formatters such as shfmt and Ruff download the first time the editor needs them.</p>
 {sh("phun tools", "phun install tool node     # the latest Node.js LTS", "phun install tool chrome", "phun uninstall tool bun")}
 
@@ -1422,7 +1420,7 @@ def notifications():
 <p>A burst of one kind becomes one notification, such as "5 jobs finished in blog", and an application logging the same error over and over notifies once, then stays quiet for two minutes. Clicking a notification opens what it is about, such as the mail viewer for new email. The bell's menu has <strong>Mark all read</strong>, <strong>Clear all</strong> and <strong>Notification settings</strong>; each GitHub account keeps its own list.</p>
 
 <h2 id="settings">Choose what you hear about</h2>
-<p>Account › Notifications turns each kind on or off, <strong>In Phun</strong> and <strong>On the desktop</strong> separately. Scheduled tasks that succeed start switched off, since a task that runs every minute would notify every minute. <strong>Send a test notification</strong> checks that your system shows them.</p>
+<p>Account › Notifications turns each kind on or off, <strong>In Phun</strong> and <strong>On the desktop</strong> separately. Only what needs you, such as discussion replies and team invites, starts switched on. Queue jobs, scheduled tasks, mail, app errors, finished tasks, ended shares, follows, commendations and extension updates start off; switch on the ones you want. <strong>Send a test notification</strong> checks that your system shows them.</p>
 <ul>
 <li><strong>Do not disturb</strong> silences the desktop and the chime until you turn it off; the list under the bell keeps filling.</li>
 <li><strong>Play a sound</strong> plays Phun's own short chime with each one. On Windows it stays quiet while Windows is holding notifications back.</li>
@@ -1483,7 +1481,6 @@ def ai_agents():
 <p>Setting it up takes a minute: see <a href="mcp-setup.html">Set up the MCP server</a>.</p>
 
 <h2 id="what">What agents can do</h2>
-{next_note("Agents get most of the tools below in the next release. Today they can work with apps, domains and proxies, PHP, the services list, databases (list, create and snapshot), caught mail, and Phun's status and checks.")}
 <div class="table-wrap"><table><thead><tr><th>Area</th><th>What agents can do</th><th>Ask for example</th></tr></thead><tbody>
 <tr><td>Apps</td><td>List, create, link and park apps, set their PHP version and HTTPS, add domains and proxies, group them, and add PHP pools behind an app.</td><td>"Create a Laravel app called shop with Vue and MySQL."</td></tr>
 <tr><td>PHP and Node.js</td><td>List and install versions, set the default, change <code>php.ini</code> settings, restart a PHP version, pin an app to a Node.js version, and turn Xdebug on for an app.</td><td>"Raise memory_limit to 512M and restart PHP 8.4."</td></tr>

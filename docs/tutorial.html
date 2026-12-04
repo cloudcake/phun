@@ -75,8 +75,8 @@
 <p>On the Applications tab, choose <strong>Create</strong>, then <strong>PHP</strong> › <strong>Laravel</strong>.</p>
 <ol class="steps">
 <li><b>Name it</b><p>Call it <code>blog</code>, pick the folder it goes in, and pick the PHP version it runs on. Phun says when a version is too old for the framework.</p></li>
-<li><b>Choose what Laravel asks</b><p>The same choices the Laravel installer asks in a terminal: the template (<strong>Full Stack</strong> is the regular app), a starter kit, authentication, how to install the frontend, Pest or PHPUnit, and the database. Pick <strong>SQLite</strong> for now; you will add MySQL in part two.</p></li>
-<li><b>Let it run</b><p>Phun checks for what it needs, such as Composer and the Laravel installer, offers to install anything missing, and shows each step as it runs. The last step can also create a GitHub repository for the app; it is optional.</p></li>
+<li><b>Choose what Laravel asks</b><p>The same choices <code>laravel new</code> asks in a terminal: the template (<strong>Full Stack</strong> is the regular app), a starter kit, authentication, how to install the frontend, Pest or PHPUnit, and the database. Pick <strong>SQLite</strong> for now; you will add MySQL in part two.</p></li>
+<li><b>Let it run</b><p>Phun checks for what it needs, such as Composer and the Laravel CLI, offers to install anything missing, and shows each step as it runs. The last step can also create a GitHub repository for the app; it is optional.</p></li>
 </ol>
 <p>Already have a project? Choose Create › <strong>Existing Project</strong> to add a folder on this computer or clone a Git repository, or run this in the project's folder:</p>
 <pre><code>phun link  <span class="c"># serve this folder at &lt;folder&gt;.test</span></code></pre>
@@ -104,7 +104,6 @@
 <tr><td><strong>Notes</strong></td><td>A board of issues and sticky notes for the app.</td></tr>
 <tr><td><strong>Settings</strong></td><td>Always last: General, HTTPS, Environment variables, PHP and Node.js.</td></tr>
 </tbody></table></div>
-<div class="note next"><span class="label">In the next release</span><p>The Editor gets its own button beside Open, and Settings becomes the last tab. In 0.18.0, Open sits behind the Editor button's menu and Settings is the last button in the header.</p></div>
 
 <h2 id="edit">4. Edit some code</h2>
 <p>Choose <strong>Editor</strong>. The code editor fills the window with the app's files on the left. Open <code>routes/web.php</code> and add a route:</p>

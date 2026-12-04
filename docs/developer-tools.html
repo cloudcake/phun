@@ -74,12 +74,12 @@
 <li><strong>Node.js</strong>, with <code>npm</code> and <code>npx</code>, for building frontend assets. More versions are below.</li>
 <li><strong>Bun</strong>, a JavaScript runtime and package manager.</li>
 <li><strong>Node Version Manager</strong>, for installing and switching Node.js versions yourself (not on Windows).</li>
-<li><strong>The Laravel installer</strong>, <code>laravel new</code>.</li>
+<li><strong>The Laravel CLI</strong>, <code>laravel new</code>. If you installed your own in <code>~/.laravel/bin</code>, Phun uses yours instead.</li>
 <li><strong>WordPress CLI</strong>, the <code>wp</code> command.</li>
 <li><strong>Chrome for Testing</strong> and the ChromeDriver built for it, as <code>chrome</code> and <code>chromedriver</code>, for browser tests with Laravel Dusk or Symfony Panther.</li>
 <li><strong>Git</strong>: Phun's own on Windows. On macOS and Linux the row shows only while git is missing, and installs it the system's way.</li>
 </ul>
-<p>The Laravel installer and WordPress CLI need Phun's Composer; installing one without it offers to install Composer first. A tool already on your PATH from another install shows as <strong>External</strong>: Phun leaves that copy alone, <strong>Install managed copy</strong> adds Phun's, and its own copy takes precedence once you install it.</p>
+<p>The WordPress CLI needs Phun's Composer; installing it without Composer offers to install Composer first. A tool already on your PATH from another install shows as <strong>External</strong>: Phun leaves that copy alone, <strong>Install managed copy</strong> adds Phun's, and its own copy takes precedence once you install it.</p>
 <p>The .NET SDK, Go, Rust and uv are not listed: a project that needs one offers it on its page; see <a href="projects.html#toolchain">The toolchain</a>. Formatters such as shfmt and Ruff download the first time the editor needs them.</p>
 <pre><code>phun tools
 phun install tool node  <span class="c"># the latest Node.js LTS</span>
