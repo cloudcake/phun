@@ -530,7 +530,7 @@ def projects():
 <h2 id="project-tab">The Project tab</h2>
 <p>These projects open on a <strong>Project</strong> tab:</p>
 <ul>
-<li><strong>A web project</strong> shows whether it is running, with <strong>Start</strong>, <strong>Stop</strong>, <strong>Restart</strong> and <strong>Logs</strong>. Phun runs it on a port of its own, restarts it if it crashes, and shows a progress bar while it builds and starts. The <strong>Command</strong> row shows what it runs, with <strong>Change</strong>.</li>
+<li><strong>A web project</strong> shows whether it is running, with <strong>Start</strong>, <strong>Stop</strong>, <strong>Restart</strong> and <strong>Logs</strong>. Phun runs it on a port of its own, restarts it if it crashes, and shows a progress bar while it builds and starts. Vite and Astro dev servers are told that port too. If nothing answers on it after 30 seconds, the tab says so, with a button that opens the log. The <strong>Command</strong> row shows what it runs, with <strong>Change</strong>.</li>
 <li><strong>Actions</strong> run what the project offers, each with a <strong>Run</strong> button and, where it takes them, arguments: Run, Build, Test and Pack for .NET; Install packages, Run and the <code>package.json</code> scripts for Node.js; Run, Build and Test for Go and Rust; Install packages, Run and Test for Python. The output shows below, with a progress bar and <strong>Stop</strong>.</li>
 <li><strong>A Unity project</strong> shows its Unity version and has <strong>Open in Unity</strong> and Build. When that editor isn't installed, Phun says so and opens Unity Hub.</li>
 </ul>
