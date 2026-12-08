@@ -847,7 +847,9 @@ jobs:
           ssh-key: ${{ secrets.PHUN_DEPLOY_KEY }}
           path: .phun-source
           persist-credentials: false
-          sparse-checkout: CHANGELOG.md
+          sparse-checkout: |
+            CHANGELOG.md
+            crates/phun-update/src/artifact.rs
           sparse-checkout-cone-mode: false
 
       - name: Download installers
@@ -877,6 +879,16 @@ jobs:
           installers=(*)
           sha256sum -- "${installers[@]}" > SHA256SUMS
           cat SHA256SUMS
+          # The key the built source carries decides: a build with one refuses
+          # unsigned updates, so it must be signed, and by the matching key.
+          built_in=$(grep -A2 '^pub const UPDATE_PUBLIC_KEY' ../.phun-source/crates/phun-update/src/artifact.rs | sed -nE 's/.*Some\("([A-Za-z0-9+\/=]+)"\).*/\1/p' | head -n1)
+          if [ -n "$built_in" ]; then
+            if [ -n "$MINISIGN_PUBLIC_KEY" ] && [ "$MINISIGN_PUBLIC_KEY" != "$built_in" ]; then
+              echo "::error title=Public key mismatch::PHUN_MINISIGN_PUBLIC_KEY differs from the key built into phun-update ($built_in)." >&2
+              exit 1
+            fi
+            MINISIGN_PUBLIC_KEY=$built_in
+          fi
           if [ -z "$MINISIGN_KEY" ]; then
             if [ -n "$MINISIGN_PUBLIC_KEY" ]; then
               echo "::error title=Signing key missing::PHUN_MINISIGN_PUBLIC_KEY is set but the PHUN_MINISIGN_KEY secret is not. Installs with the key built in refuse unsigned updates, so this release would not install." >&2
