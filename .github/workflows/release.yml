@@ -878,6 +878,10 @@ jobs:
           sha256sum -- "${installers[@]}" > SHA256SUMS
           cat SHA256SUMS
           if [ -z "$MINISIGN_KEY" ]; then
+            if [ -n "$MINISIGN_PUBLIC_KEY" ]; then
+              echo "::error title=Signing key missing::PHUN_MINISIGN_PUBLIC_KEY is set but the PHUN_MINISIGN_KEY secret is not. Installs with the key built in refuse unsigned updates, so this release would not install." >&2
+              exit 1
+            fi
             echo "Signing is off (PHUN_MINISIGN_KEY is not set): no .minisig files. Updates are checked against SHA256SUMS."
             exit 0
           fi
