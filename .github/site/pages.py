@@ -234,18 +234,7 @@ def tutorial_build():
 <h2 id="browse">2. Look inside the database</h2>
 <p>Click the database card to open the database browser: one grid shows a page of the table you pick or what your last statement returned, and the SQL box completes tables and columns. For a Laravel app, the card also offers <strong>Open Schema</strong>, which draws every table, foreign key and model relationship as a diagram you can edit.</p>
 
-<h2 id="snapshots">3. Snapshot before you migrate</h2>
-<p>A snapshot saves the app's database so you can put it back later. Try it:</p>
-<ol class="steps">
-<li><b>Take one</b><p>On the database card, open <strong>Snapshots</strong> and choose <strong>Take snapshot</strong>, with a name such as "Before the orders migration".</p></li>
-<li><b>Migrate</b><p>Open <strong>Terminal</strong> › <strong>Artisan</strong> and run <code>migrate</code>. The form has <strong>Snapshot the database first</strong>, on by default, so Phun takes another snapshot before the migration runs.</p></li>
-<li><b>Put it back</b><p>If the migration goes wrong, <strong>Restore</strong> the snapshot. The database goes back exactly as it was, and Phun snapshots the current data first, so the newest <em>Before restoring</em> entry undoes the restore.</p></li>
-</ol>
-<p>Snapshots work with MySQL, MariaDB, PostgreSQL and SQLite. From the terminal:</p>
-{sh("phun db snapshot blog 'Before the orders migration'", "phun db snapshots blog")}
-<p><a href="databases.html">Databases</a> has the rest.</p>
-
-<h2 id="background">4. Queues and the scheduler</h2>
+<h2 id="background">3. Queues and the scheduler</h2>
 <p>If you used Quick setup, <code>blog</code> already has a queue worker and the scheduler. Otherwise, add them from the canvas's processes. Each gets a card with its state and settings and its own log, and they start again with Phun.</p>
 <ul>
 <li>The <strong>Queue</strong> tab shows jobs <strong>Running now</strong>, <strong>Waiting</strong>, <strong>Failed</strong> and <strong>Recent jobs</strong>. Retry a failed job, or <strong>Retry all</strong>.</li>
@@ -253,13 +242,13 @@ def tutorial_build():
 </ul>
 <p>Jobs finishing or failing can reach you as desktop notifications. <a href="workers.html">Workers and processes</a> covers Reverb and more workers.</p>
 
-<h2 id="mail">5. Catch its mail</h2>
+<h2 id="mail">4. Catch its mail</h2>
 <p>Every email your apps send is caught, so nothing reaches a real inbox. Send one, then open the Mail viewer with {k("Ctrl", "Shift", "M")} to read it rendered, as plain text, or as its raw source. See <a href="mail-storage.html">Mail and storage</a>.</p>
 
-<h2 id="metrics">6. Watch its requests</h2>
+<h2 id="metrics">5. Watch its requests</h2>
 <p>Load a few pages of <code>blog</code>, then open the <strong>Metrics</strong> tab. Cards show its requests, response time, error rate, PHP memory, workers and logs, with charts over the last 15 minutes, hour or day. Below them are the HTTP requests by endpoint. Open one to see its latest requests: replay one, profile it as a flame graph, follow its trail, or copy it as a <code>curl</code> command. See <a href="metrics.html">Metrics and requests</a>.</p>
 
-<h2 id="tools">7. The Tools menu</h2>
+<h2 id="tools">6. The Tools menu</h2>
 <p><strong>Tools</strong>, in the header, groups the app's tools by what they look at:</p>
 <div class="table-wrap"><table><thead><tr><th>Group</th><th>Tools</th></tr></thead><tbody>
 <tr><td><strong>Network</strong></td><td>Sharing</td></tr>
@@ -282,11 +271,11 @@ def tutorial_build():
 <h3 id="event-chains">Event Chains</h3>
 <p>Tools › <strong>Event Chains</strong> maps a Laravel app's events: where each is dispatched, and what listens to it. Search for an event or listener, and show Laravel's own events too.</p>
 
-<h2 id="share">8. Share it</h2>
+<h2 id="share">7. Share it</h2>
 {{{{figure:share}}}}
 <p>Tools › <strong>Sharing</strong> gives the app a public HTTPS address through a Cloudflare Quick Tunnel, with no account needed: for webhooks, demos and your phone. A share can ask for a password and end after an hour, a day or a week. <strong>Visitors</strong> lists who reached it, and a QR code opens it on your phone. Anyone with the address can reach the app while it is shared, so share only what you mean to. See <a href="sharing.html">Sharing and the network</a>.</p>
 
-<h2 id="notes">9. Keep notes</h2>
+<h2 id="notes">8. Keep notes</h2>
 <p>The <strong>Notes</strong> tab is a board of columns for the work the app needs. Add an <strong>Issue</strong> or a <strong>Sticky note</strong>, drag it between columns, assign it, label it and close it when it is done.</p>
 <ul>
 <li><strong>Issues</strong> live on Phun, so sign in with GitHub to use them. The board belongs to the app's git remote, so teammates with the same remote find the same board, kept to you or shared with one of your teams.</li>
@@ -312,7 +301,7 @@ def tutorial_inspect():
 
 <h3 id="pen-test">What the Pen Test does</h3>
 <ol class="steps">
-<li><b>It snapshots the database</b><p>Whatever happens, stopped, failed or done, the database is put back at the end, and the files the test uploaded are deleted. If it can't take the snapshot, it doesn't run.</p></li>
+<li><b>It backs up the database</b><p>Whatever happens, stopped, failed or done, the database is put back at the end and the backup deleted, and the files the test uploaded are deleted. If it can't back the database up, it doesn't run.</p></li>
 <li><b>It sets the stage</b><p>A helper inside the app lists its routes, with the models they bind and the fields their controllers read. It makes two test users with the app's own model factories, signs each in, and makes records for each.</p></li>
 <li><b>It attacks</b><p>It sends requests to the app's own <code>.test</code> address on this machine and never follows a redirect, so nothing leaves your computer.</p></li>
 </ol>
@@ -367,7 +356,7 @@ def tutorial_inspect():
 <p>Extensions are written in Phun Script, which is PHP: one class that extends <code>Extension</code>, run in a sandbox, using Phun's API from the <code>Phun</code> namespace. The editor completes the API as you type, with a guide and reference beside it, and saving reloads the extension. When an extension draws a panel for an app, it shows in that app's Tools menu under <strong>Extensions</strong>. Publish yours to the Hub when it is ready; a moderator approves each version first. See <a href="extensions.html">Extensions</a>.</p>
 
 <h2 id="agents">5. Work with AI agents</h2>
-<p><strong>Terminal</strong> › <strong>AI agents</strong> starts Claude Code, Codex, Gemini CLI or Grok in the app's folder, in the dock beside your other terminals. To let an agent work with Phun itself, turn on <strong>Enable Phun's MCP server</strong> in Settings › AI agents and connect your agent to it, as <a href="mcp-setup.html">Set up the MCP server</a> shows. Agents can then list your apps, switch PHP, create databases, snapshot one before a migration and read caught mail. See <a href="ai-agents.html">AI agents</a> for the rest, and for what they ask you first.</p>
+<p><strong>Terminal</strong> › <strong>AI agents</strong> starts Claude Code, Codex, Gemini CLI or Grok in the app's folder, in the dock beside your other terminals. To let an agent work with Phun itself, turn on <strong>Enable Phun's MCP server</strong> in Settings › AI agents and connect your agent to it, as <a href="mcp-setup.html">Set up the MCP server</a> shows. Agents can then list your apps, switch PHP, create databases, back one up before a migration and read caught mail. See <a href="ai-agents.html">AI agents</a> for the rest, and for what they ask you first.</p>
 
 <h2 id="cli">6. Everything from the terminal</h2>
 <p>The app and the <code>phun</code> command share one background service, so a change in one shows in the other. Every command takes <code>--json</code>, which makes Phun easy to script:</p>
@@ -381,7 +370,7 @@ def tutorial_inspect():
 
 TUTORIAL["parts"] = (
     ("Your first app", "Create an app, open it over HTTPS, find your way around its page, edit its code and pick its PHP version.", tutorial),
-    ("Build it out", "A database and its snapshots, queues and the scheduler, caught mail, the requests your app serves, sharing and notes.", tutorial_build),
+    ("Build it out", "A database and what is in it, queues and the scheduler, caught mail, the requests your app serves, sharing and notes.", tutorial_build),
     ("Inspect and extend", "The Vulnerability Scan, Technical Debt, the Architecture Handbook, extensions and AI agents.", tutorial_inspect),
 )
 
@@ -1189,24 +1178,19 @@ def databases():
 <p>On an application's Infrastructure canvas, <strong>Database</strong> asks which engine: MySQL, MariaDB, PostgreSQL, SQLite or MongoDB. Phun installs and starts it, writes the connection into the application's settings and creates the database. A second engine gets its own prefixed block (<code>DB_PGSQL_HOST</code> and so on, <code>MONGODB_URI</code>, or <code>DB_SQLITE_DATABASE</code>), so it never shares <code>DB_HOST</code> with the first, and its card shows the connection name to use in <code>config/database.php</code>. A Laravel application on SQLite keeps its database at <code>database/database.sqlite</code>.</p>
 
 <h2 id="browse">Browse and query</h2>
-<p>A database card opens the database browser. One grid shows a page of the picked table or what the last statement returned, and the SQL box starts with a query for that table and completes tables and columns. For MySQL, MariaDB and PostgreSQL.</p>
+<p>A database card opens the database browser. One grid shows a page of the picked table or what the last statement returned, and the SQL box starts with a query for that table and completes tables and columns. For MySQL, MariaDB, PostgreSQL and SQLite: an application's SQLite card browses the file its <code>.env</code> names, such as <code>database/database.sqlite</code>.</p>
+<p>A MongoDB card's <strong>Browse data</strong> lists the database's collections and pages through their documents, one column per field. The box above runs a mongosh query, one expression at a time, such as <code>db.users.find({{ active: true }}).sort({{ name: 1 }})</code> or an <code>aggregate</code>.</p>
+<div class="note next"><span class="label">In the next release</span><p>SQLite and MongoDB join the browser and <code>phun db query</code> in the next release. In 0.22.1 the browser covers MySQL, MariaDB and PostgreSQL.</p></div>
 
 <h2 id="schema">Draw your schema</h2>
 {{{{figure:schema-canvas}}}}
 <p>For a Laravel application the database card offers <strong>Open Schema</strong>. It reads every table, column and foreign key and the relationships the models declare, and draws them as blueprints: drag to pan, {k("Ctrl")} and the wheel to zoom. Draw a relationship by dragging one model onto another, change or remove one from its line, or accept one a foreign key suggests. Changes show as a diff of each model file and are written only when you apply them.</p>
 
 <h2 id="snapshots">Snapshots</h2>
-<p>A snapshot saves an application's database so you can put it back later, say before a migration you are not sure of. The database card's <strong>Snapshots</strong>, or the <strong>Snapshots</strong> tab of the database browser, lists them newest first with their size: <strong>Take snapshot</strong> with a name, <strong>Restore</strong> one, or delete it. Works with MySQL, MariaDB, PostgreSQL and SQLite.</p>
-<ul>
-<li><strong>Restoring</strong> puts the database back exactly: tables added since are dropped, and the application's database user keeps its access. Phun snapshots the current data first, so the newest <em>Before restoring</em> entry undoes a restore. If a restore fails part way, Phun puts the data from before back.</li>
-<li><strong>Before migrating</strong>: running <code>migrate</code>, <code>migrate:fresh</code>, <code>migrate:refresh</code>, <code>migrate:reset</code>, <code>migrate:rollback</code> or <code>db:wipe</code> from the Artisan terminal snapshots the database first. Turn the switch off to skip it.</li>
-<li>Snapshots you take stay until you delete them. Phun keeps its ten newest automatic ones per database. They live in Phun's data folder, under <code>db-snapshots</code>.</li>
-</ul>
+<div class="note next"><span class="label">In the next release</span><p>Snapshots are gone in the next release: the database card's <strong>Snapshots</strong>, the browser's Snapshots tab, the Artisan form's <strong>Snapshot the database first</strong>, the <code>phun db snapshot</code> commands and the AI agent tools that took them. To keep a copy before a risky migration, use <code>phun db backup</code>. Snapshots you took stay in Phun's data folder, under <code>db-snapshots</code>: a <code>.sql</code> one goes back with <code>phun db restore</code>, and a <code>.sqlite</code> one is a copy of the app's database file.</p></div>
 
 <h2 id="cli">From the terminal</h2>
-{sh("phun db list mysql", "phun db create mysql blog", "phun db provision blog          # the database blog's .env names", "phun db backup mysql blog blog.sql", "phun db restore mysql blog blog.sql", "phun db query mysql blog 'select count(*) from users'")}
-<p>Snapshots take an application name, or <code>&lt;service&gt;/&lt;database&gt;</code> for any database on a Phun server. Restore and delete take the id <code>phun db snapshots</code> prints, or just the number it starts with:</p>
-{sh("phun db snapshot blog 'Before the orders migration'", "phun db snapshots blog", "phun db snapshot-restore blog 1794744204746", "phun db snapshot-delete mysql/shop 1794744204746")}
+{sh("phun db list mysql", "phun db create mysql blog", "phun db provision blog          # the database blog's .env names", "phun db backup mysql blog blog.sql", "phun db restore mysql blog blog.sql", "phun db query mysql blog 'select count(*) from users'", "phun db query sqlite blog 'select count(*) from users'   # blog's SQLite file", "phun db query mongodb blog 'db.users.countDocuments()'")}
 '''
 
 
@@ -1323,7 +1307,7 @@ def vulnerability_scan():
 
 <h2 id="pen-test">The Pen Test</h2>
 <ol class="steps">
-<li><b>It snapshots the database</b><p>Whatever happens, stopped, failed or done, the database is put back at the end, and the files the test uploaded are deleted. If it can't take the snapshot, it doesn't run.</p></li>
+<li><b>It backs up the database</b><p>Whatever happens, stopped, failed or done, the database is put back at the end and the backup deleted, and the files the test uploaded are deleted. If it can't back the database up, it doesn't run.</p></li>
 <li><b>It sets the stage</b><p>A helper inside the app lists its routes, with the models they bind and the fields their controllers read. It makes two test users with the app's own model factories, signs each in, and makes records for each.</p></li>
 <li><b>It attacks</b><p>It sends requests to the app's own <code>.test</code> address on this machine and never follows a redirect, so nothing leaves your computer.</p></li>
 </ol>
@@ -1388,6 +1372,10 @@ def diagnostics():
 <p>Phun warns 30 days before its local certificate authority or an application's certificate expires: in Diagnostics, and with one notice when it gets close, again in its last week, and once it has expired, never on every launch. Renewing an application's certificate takes one click and needs nothing trusted again. Renewing the certificate authority asks first, because the new one has to be trusted again, which may ask for your password.</p>
 {sh("phun cert list               # certificates that expire within 30 days", "phun cert renew blog.test", "phun cert renew-ca --yes     # then trust it again: sudo phun elevate trust")}
 
+<h2 id="disk-space">A disk that is nearly full</h2>
+<p>Databases stop accepting writes, and installs and updates fail part way once the disk fills, usually with errors that don't mention the disk. So Phun keeps an eye on the disk that holds its data folder: Diagnostics warns when it has under 2 GB free and calls it a problem under 512 MB, naming the folder where Phun's own files are. A notification comes once when it gets low and again if it gets almost full, not every few minutes.</p>
+<div class="note next"><span class="label">In the next release</span><p>The disk space check and its notification arrive in the next release.</p></div>
+
 <h2 id="report">A problem report</h2>
 {{{{figure:diagnostics-report}}}}
 <p>Diagnostics › <strong>Report</strong> gathers what a bug report needs in one file: versions, services, Phun's processes, a <code>.test</code> lookup, health checks and recent logs. Passwords, tokens, keys, email addresses, share links, card or ID numbers and your user name are removed before you see it. Copy it, or <strong>Save file</strong> puts it in Downloads. Copy diagnostics on the daemon panel is redacted the same way. <strong>Logs</strong>, beside it, shows the app's and the daemon's own logs.</p>
@@ -1415,7 +1403,7 @@ def notifications():
 <li><strong>Community</strong>: mentions and replies in discussions, and reviews asked of you.</li>
 <li><strong>Teams and the beta</strong>: team invitations, and being let into the beta.</li>
 <li><strong>Extensions</strong>: yours approved or not, and suggested updates sent, accepted or declined.</li>
-<li><strong>Phun itself</strong>: a new release, and news on your bug reports.</li>
+<li><strong>Phun itself</strong>: a new release, news on your bug reports, its local certificate authority expiring, and the disk running out of space.</li>
 </ul>
 <p>A burst of one kind becomes one notification, such as "5 jobs finished in blog", and an application logging the same error over and over notifies once, then stays quiet for two minutes. Clicking a notification opens what it is about, such as the mail viewer for new email. The bell's menu has <strong>Mark all read</strong>, <strong>Clear all</strong> and <strong>Notification settings</strong>; each GitHub account keeps its own list.</p>
 
@@ -1485,7 +1473,7 @@ def ai_agents():
 <tr><td>Apps</td><td>List, create, link and park apps, set their PHP version and HTTPS, add domains and proxies, group them, and add PHP pools behind an app.</td><td>"Create a Laravel app called shop with Vue and MySQL."</td></tr>
 <tr><td>PHP and Node.js</td><td>List and install versions, set the default, change <code>php.ini</code> settings, restart a PHP version, pin an app to a Node.js version, and turn Xdebug on for an app.</td><td>"Raise memory_limit to 512M and restart PHP 8.4."</td></tr>
 <tr><td>Services</td><td>List, start, stop and restart services, and read their logs.</td><td>"Redis won't connect. Check its log and restart it."</td></tr>
-<tr><td>Databases</td><td>List databases and tables, describe a schema, read a page of rows, create a database, take and restore snapshots, and back up to or restore from a <code>.sql</code> file.</td><td>"Snapshot shop's database, then run the migrations."</td></tr>
+<tr><td>Databases</td><td>List databases and tables, describe a schema, read a page of rows, create a database, and back up to or restore from a <code>.sql</code> file.</td><td>"Back up shop's database, then run the migrations."</td></tr>
 <tr><td>Laravel</td><td>Run <code>migrate</code>, <code>storage:link</code>, <code>optimize:clear</code> and <code>key:generate</code>.</td><td>"Run shop's migrations and clear its caches."</td></tr>
 <tr><td>Packages</td><td>List an app's Composer packages, update, require or remove one, install everything from the lock files, scan for outdated and vulnerable packages, and run the dependency audit.</td><td>"Which of shop's packages have security advisories?"</td></tr>
 <tr><td>Settings and logs</td><td>Read an app's <code>.env</code> with secrets hidden, set an ordinary key, read and empty its logs, and see the requests it served lately.</td><td>"Why does /checkout return 500? Check the Laravel log."</td></tr>
@@ -1508,7 +1496,7 @@ def ai_agents():
 <h2 id="left-out">What agents can't do</h2>
 <p>Some things stay with you, whatever the settings say, because they can't be undone or reach beyond your machine:</p>
 <ul>
-<li>Run SQL of their own, drop a database, or delete snapshots, buckets, files in storage or caught mail.</li>
+<li>Run SQL of their own, drop a database, or delete buckets, files in storage or caught mail.</li>
 <li>Uninstall PHP, Node.js or a service, or unlink or unpark an app.</li>
 <li>Stop or restart Phun itself.</li>
 <li>Share an app on a public tunnel. They can stop a share, never start one, and a proxy can only point at your own machine.</li>
@@ -1755,8 +1743,8 @@ PAGES = {
                        lede="Phun knows each framework: its workers, its console, where it reads its settings, and the libraries it uses.", body=frameworks),
     "sharing": dict(title="Sharing and the network", icon="share", summary="A public URL, your own hostname, domains, proxies and other devices.",
                     lede="Share an application on a public URL, give it a hostname of your own, or open it on the devices around you.", body=sharing),
-    "databases": dict(title="Databases", icon="database-browser", summary="MySQL, MariaDB, PostgreSQL, SQLite and MongoDB, browsed, drawn and snapshotted.",
-                      lede="Add a database in a click, browse any table, write SQL that completes, draw a Laravel schema, and snapshot it before a migration.", body=databases),
+    "databases": dict(title="Databases", icon="database-browser", summary="MySQL, MariaDB, PostgreSQL, SQLite and MongoDB, browsed, drawn and backed up.",
+                      lede="Add a database in a click, browse any table, write SQL that completes, draw a Laravel schema, and back it up before a migration.", body=databases),
     "mail-storage": dict(title="Mail and storage", icon="mail", summary="Every email caught, and S3-compatible storage on your machine.",
                          lede="Every email your applications send, caught and readable, and S3-compatible object storage beside them.", body=mail_storage),
     "debugging": dict(title="Debugging and profiling", icon="debugging", summary="Xdebug breakpoints in the editor, and a flame graph of any request.",

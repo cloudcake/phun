@@ -76,7 +76,7 @@
 <tr><td>Apps</td><td>List, create, link and park apps, set their PHP version and HTTPS, add domains and proxies, group them, and add PHP pools behind an app.</td><td>"Create a Laravel app called shop with Vue and MySQL."</td></tr>
 <tr><td>PHP and Node.js</td><td>List and install versions, set the default, change <code>php.ini</code> settings, restart a PHP version, pin an app to a Node.js version, and turn Xdebug on for an app.</td><td>"Raise memory_limit to 512M and restart PHP 8.4."</td></tr>
 <tr><td>Services</td><td>List, start, stop and restart services, and read their logs.</td><td>"Redis won't connect. Check its log and restart it."</td></tr>
-<tr><td>Databases</td><td>List databases and tables, describe a schema, read a page of rows, create a database, take and restore snapshots, and back up to or restore from a <code>.sql</code> file.</td><td>"Snapshot shop's database, then run the migrations."</td></tr>
+<tr><td>Databases</td><td>List databases and tables, describe a schema, read a page of rows, create a database, and back up to or restore from a <code>.sql</code> file.</td><td>"Back up shop's database, then run the migrations."</td></tr>
 <tr><td>Laravel</td><td>Run <code>migrate</code>, <code>storage:link</code>, <code>optimize:clear</code> and <code>key:generate</code>.</td><td>"Run shop's migrations and clear its caches."</td></tr>
 <tr><td>Packages</td><td>List an app's Composer packages, update, require or remove one, install everything from the lock files, scan for outdated and vulnerable packages, and run the dependency audit.</td><td>"Which of shop's packages have security advisories?"</td></tr>
 <tr><td>Settings and logs</td><td>Read an app's <code>.env</code> with secrets hidden, set an ordinary key, read and empty its logs, and see the requests it served lately.</td><td>"Why does /checkout return 500? Check the Laravel log."</td></tr>
@@ -99,7 +99,7 @@
 <h2 id="left-out">What agents can't do</h2>
 <p>Some things stay with you, whatever the settings say, because they can't be undone or reach beyond your machine:</p>
 <ul>
-<li>Run SQL of their own, drop a database, or delete snapshots, buckets, files in storage or caught mail.</li>
+<li>Run SQL of their own, drop a database, or delete buckets, files in storage or caught mail.</li>
 <li>Uninstall PHP, Node.js or a service, or unlink or unpark an app.</li>
 <li>Stop or restart Phun itself.</li>
 <li>Share an app on a public tunnel. They can stop a share, never start one, and a proxy can only point at your own machine.</li>
