@@ -71,7 +71,7 @@
 <p>On an application's Infrastructure canvas, <strong>Database</strong> asks which engine: MySQL, MariaDB, PostgreSQL, SQLite or MongoDB. Phun installs and starts it, writes the connection into the application's settings and creates the database. A second engine gets its own prefixed block (<code>DB_PGSQL_HOST</code> and so on, <code>MONGODB_URI</code>, or <code>DB_SQLITE_DATABASE</code>), so it never shares <code>DB_HOST</code> with the first, and its card shows the connection name to use in <code>config/database.php</code>. A Laravel application on SQLite keeps its database at <code>database/database.sqlite</code>.</p>
 
 <h2 id="browse">Browse and query</h2>
-<p>A database card opens the database browser. One grid shows a page of the picked table or what the last statement returned, and the SQL box starts with a query for that table and completes tables and columns. For MySQL, MariaDB and PostgreSQL.</p>
+<p>A database card opens the database browser. One grid shows a page of the picked table or what the last statement returned, and the SQL box starts with a query for that table and completes tables and columns. For MySQL, MariaDB, PostgreSQL and SQLite: an application's SQLite card browses the file its <code>.env</code> names, such as <code>database/database.sqlite</code>.</p>
 
 <h2 id="schema">Draw your schema</h2>
 <figure><div class="art-panel"><img class="art-dark" src="art/dark/schema-canvas.svg" alt="Draw your schema. For Laravel: tables and model relationships as blueprints. Drag one model onto another to relate them, and review the code first." loading="lazy" decoding="async"><img class="art-light" src="art/light/schema-canvas.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
@@ -91,7 +91,8 @@ phun db create mysql blog
 phun db provision blog  <span class="c"># the database blog&#x27;s .env names</span>
 phun db backup mysql blog blog.sql
 phun db restore mysql blog blog.sql
-phun db query mysql blog &#x27;select count(*) from users&#x27;</code></pre>
+phun db query mysql blog &#x27;select count(*) from users&#x27;
+phun db query sqlite blog &#x27;select count(*) from users&#x27;  # blog&#x27;s SQLite file</code></pre>
 <p>Snapshots take an application name, or <code>&lt;service&gt;/&lt;database&gt;</code> for any database on a Phun server. Restore and delete take the id <code>phun db snapshots</code> prints, or just the number it starts with:</p>
 <pre><code>phun db snapshot blog &#x27;Before the orders migration&#x27;
 phun db snapshots blog
