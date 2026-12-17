@@ -82,6 +82,10 @@ phun doctor fix</code></pre>
 phun cert renew blog.test
 phun cert renew-ca --yes  <span class="c"># then trust it again: sudo phun elevate trust</span></code></pre>
 
+<h2 id="disk-space">A disk that is nearly full</h2>
+<p>Databases stop accepting writes, and snapshots, installs and updates fail part way once the disk fills, usually with errors that don't mention the disk. So Phun keeps an eye on the disk that holds its data folder: Diagnostics warns when it has under 2 GB free and calls it a problem under 512 MB, naming the folder where Phun's own files are. A notification comes once when it gets low and again if it gets almost full, not every few minutes.</p>
+<div class="note next"><span class="label">In the next release</span><p>The disk space check and its notification arrive in the next release.</p></div>
+
 <h2 id="report">A problem report</h2>
 <figure><div class="art-panel"><img class="art-dark" src="art/dark/diagnostics-report.svg" alt="A problem report, redacted. One file with what a bug report needs: versions, services, health checks and recent logs, with passwords, tokens and email addresses removed." loading="lazy" decoding="async"><img class="art-light" src="art/light/diagnostics-report.svg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
 <p>Diagnostics › <strong>Report</strong> gathers what a bug report needs in one file: versions, services, Phun's processes, a <code>.test</code> lookup, health checks and recent logs. Passwords, tokens, keys, email addresses, share links, card or ID numbers and your user name are removed before you see it. Copy it, or <strong>Save file</strong> puts it in Downloads. Copy diagnostics on the daemon panel is redacted the same way. <strong>Logs</strong>, beside it, shows the app's and the daemon's own logs.</p>
